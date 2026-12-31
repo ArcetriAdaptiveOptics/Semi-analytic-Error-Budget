@@ -92,7 +92,7 @@ Sections
      - Meaning
    * - ``seeing``
      - arcsec
-     - Seeing at 500 nm. Converted to r0 = 0.9759 λ / seeing.
+     - Seeing at 500 nm **along the line of sight**: there is no zenith angle key, so include the airmass in this value. Converted to r0 = 0.9759 λ / seeing.
    * - ``outer_scale``
      - m
      - von Kármán outer scale L0.
@@ -531,15 +531,16 @@ Open issues found while writing this page. Remove each entry when it is fixed.
   higher frequencies, so at low loop frequency and low gain the aliasing residual is
   underestimated (up to a factor of about 2 in RMS for bin 1 at 200 Hz with gain 0.1). See
   :ref:`theory-aliasing-error`.
-- **Aliasing overestimated.** The model treats the aliasing slopes as uncorrelated. For
-  ANDES binning 1 (seeing 0.8", modulation 3 λ/D) the simulated modal variance is 0.4
+- **Aliasing overestimated**, probably because the model treats the aliasing slopes as
+  uncorrelated. For ANDES binning 1 (seeing 0.8", modulation 3 λ/D) the simulated modal variance is 0.4
   times the modelled one, so the RMS is overestimated by a factor of about 1.6
   (``examples/verify_aliasing_energy.py``). For SOUL the variance ratio is between 0.74 and
   0.96, assuming the same seeing and modulation.
 - **Seeing axes of the ANDES files.** The aliasing slopes of all binnings use the seeing
   at zenith, the optical gains of binnings 2 and 4 the seeing along the line of sight,
-  1.09 times larger. The code uses ``atmosphere.seeing`` for both. The effect on the RMS of
-  the input aliasing at 0.8" is about 3%.
+  1.09 times larger. The code uses ``atmosphere.seeing``, which is along the line of sight,
+  for both. At 0.8" and modulation 3 λ/D the RMS of the input aliasing is about 3% too high
+  for binning 2 and 2% too low for binning 4.
 
 **They stop the run or mislead**
 

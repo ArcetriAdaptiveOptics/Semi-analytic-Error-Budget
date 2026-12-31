@@ -26,9 +26,7 @@ with ``pip install -e .``.
    * - Look at PSDs or optical gains, optimize a leaky integrator
      - :ref:`examples/ <scripts-examples>`
 
-If in doubt use ``main_saeb.py``: it takes the YAML file as an argument and is not affected
-by the main SOUL issues listed in
-:ref:`Known inconsistencies <configuration-known-inconsistencies>`.
+If in doubt use ``main_saeb.py``: it takes the YAML file as an argument.
 
 To run without opening windows, put ``MPLBACKEND=Agg`` before the command:
 
@@ -126,8 +124,13 @@ limited by ``gain_max_margin`` and not by the noise.
 Runs ``main_saeb`` for the LUCI observations in ``data/LBT/Table_CAT_LUCI_DX_SKY.sav`` and
 compares the results with the measured Strehl ratio and tip/tilt residual.
 
-> **Warning:** each run overwrites the files in ``results/LBT/``, which are tracked by
-> git.
+.. warning::
+
+   Each run overwrites the files in ``results/LBT/``, which are tracked by git.
+
+The results in the repository were computed with the old vibration file
+(``LBTelabVibrations_2019``), not with the one now set in the template, so a new run gives
+different values.
 
 The options are variables at the top of the script:
 

@@ -198,8 +198,8 @@ seeing and modulation radius, and the PSD has an analytic shape:
   knee is the same for all modes and does not change if only some of them are corrected.
 
 - Using :math:`p_i` assumes that aliasing slopes are uncorrelated between sub-apertures, as
-  noise is. The simulations show that this overestimates aliasing, most of all for ANDES
-  binning 1, see :ref:`Known inconsistencies <configuration-known-inconsistencies>`.
+  noise is. This is probably why the model overestimates the simulated aliasing, most of
+  all for ANDES binning 1, see :ref:`Known inconsistencies <configuration-known-inconsistencies>`.
 
 **Position of the knee.** Eq. 9 has a factor 0.3, but it is the cut-off of a single
 turbulence mode. Aliasing comes from all the modes beyond the last corrected one, which

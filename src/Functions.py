@@ -1016,8 +1016,7 @@ def read_sigma_slopes(file_path_sigma_slopes=None):
     - data[0]: Seeing array
     - data[1]: Slopes RMS time average array
 
-    The modulation radius axis is not currently saved in the file, so a
-    default fallback array is used. Future FITS versions can store it in HDU 1.
+    HDU 1 contains the modulation radii and is mandatory.
     """
     if file_path_sigma_slopes is None:
         file_path_sigma_slopes = DEFAULT_SIGMA_SLOPES_PATH
