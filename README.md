@@ -46,16 +46,21 @@ print(result["std_total"])   # total residual, nm RMS
 
 ## Documentation
 
+The full documentation is at
+[semi-analytic-error-budget.readthedocs.io](https://semi-analytic-error-budget.readthedocs.io/en/latest/).
+
 | Page | Read it to |
 |---|---|
-| [Scripts](docs/scripts.rst) | Choose which script to run and see what it produces |
-| [Configuration](docs/configuration.rst) | Edit the YAML files |
-| [Theory](docs/theory.rst) | Know the equations, assumptions and differences from the paper |
-| [Data files](docs/data_files.rst) | Understand the FITS files or add a new system |
-| [FACS](docs/facs.rst) | Use a full-aperture sensor for tip/tilt |
+| [Installation](https://semi-analytic-error-budget.readthedocs.io/en/latest/installation.html) | Install the code, run it and build the documentation |
+| [Scripts](https://semi-analytic-error-budget.readthedocs.io/en/latest/scripts.html) | Choose which script to run and see what it produces |
+| [Configuration](https://semi-analytic-error-budget.readthedocs.io/en/latest/configuration.html) | Edit the YAML files |
+| [Theory](https://semi-analytic-error-budget.readthedocs.io/en/latest/theory.html) | Know the equations, assumptions and differences from the paper |
+| [Data files](https://semi-analytic-error-budget.readthedocs.io/en/latest/data_files.html) | Understand the FITS files or add a new system |
+| [FACS](https://semi-analytic-error-budget.readthedocs.io/en/latest/facs.html) | Use a full-aperture sensor for tip/tilt |
+| [API reference](https://semi-analytic-error-budget.readthedocs.io/en/latest/api.html) | Look up functions and their arguments |
 
 Before using the results, check the
-[known inconsistencies](docs/configuration.rst#known-inconsistencies).
+[known inconsistencies](https://semi-analytic-error-budget.readthedocs.io/en/latest/configuration.html#configuration-known-inconsistencies).
 
 ## Repository layout
 
