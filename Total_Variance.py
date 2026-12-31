@@ -17,6 +17,7 @@ from src.Functions import total_variance
 from src.Functions import load_parameters
 from src.Functions import load_PSD_windshake
 from src.Functions import radial_order_from_n_modes
+from src.Functions import reconstructed_modes_number
 
 from src.Functions import fitting_variance
 from src.Functions import build_transfer_function
@@ -123,7 +124,7 @@ bin_value = param['control']['bin']
  
 modulation_radius = param['wavefront_sensor']['modulation_radius']
 # Last reconstructed radial order: it sets the knee of the aliasing PSD.
-maximum_radial_order = radial_order_from_n_modes(n_actuators)
+maximum_radial_order = radial_order_from_n_modes(reconstructed_modes_number(file_path_R1))
  
 fitting_coeff = 0.2778
 alpha_ = -17/3

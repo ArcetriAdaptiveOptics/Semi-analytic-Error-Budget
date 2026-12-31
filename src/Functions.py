@@ -676,6 +676,29 @@ def extract_propagation_coefficients(file_path_matrix_R):
             return None
 
 
+def reconstructed_modes_number(file_path_matrix_R):
+    """Return the number of modes reconstructed by the reconstruction matrix.
+
+    It can be larger than the number of corrected modes (``control.n_modes``).
+    Aliasing depends on the reconstructed modes: they set the knee of its PSD.
+
+    Parameters
+    ----------
+    file_path_matrix_R : str
+        FITS file with the reconstruction matrix, shape (n_modes, n_slopes), or
+        with the vector of noise propagation coefficients, shape (n_modes,).
+
+    Returns
+    -------
+    int
+        Number of reconstructed modes.
+    """
+    with fits.open(file_path_matrix_R) as hdul:
+        # Same HDU as in extract_propagation_coefficients
+        hdu = hdul[1] if len(hdul) > 1 else hdul[0]
+        return int(hdu.shape[0])
+
+
 # =============================================================================
 # OPTICAL GAIN MODULE
 # =============================================================================

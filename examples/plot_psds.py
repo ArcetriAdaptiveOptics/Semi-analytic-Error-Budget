@@ -17,6 +17,7 @@ from src.Functions import (
     compute_optical_gain,
     funct_d2,
     radial_order_from_n_modes,
+    reconstructed_modes_number,
 )
 from src.config_utils import resolve_binning_config
 
@@ -72,7 +73,7 @@ def plot_system_psds(mode_index=0, plot_inputs=False, show_plot=True,
 
     T_tot = plant['total_delay']
     modulation_radius = param['wavefront_sensor']['modulation_radius']
-    maximum_radial_order = radial_order_from_n_modes(n_actuators)
+    maximum_radial_order = radial_order_from_n_modes(reconstructed_modes_number(file_path_R1))
     alpha_ = DEFAULT_ALIASING_ALPHA
 
     phot_flux = float(param['guide_star']['flux_photons'])

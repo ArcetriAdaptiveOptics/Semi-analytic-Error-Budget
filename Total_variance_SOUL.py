@@ -31,6 +31,7 @@ from src.Functions import DEFAULT_GAIN_MAX_MARGIN
 from src.Functions import optimize_gain_blocks
 from src.Functions import resolve_gain_mode
 from src.Functions import radial_order_from_n_modes
+from src.Functions import reconstructed_modes_number
 
 from src.plots import plot_gain_optimization_sweep
 # from src.plots import plot_all_PSD
@@ -110,7 +111,7 @@ bin_value = param['control']['bin']
  
 modulation_radius = param['wavefront_sensor']['modulation_radius']
 # Last reconstructed radial order: it sets the knee of the aliasing PSD.
-maximum_radial_order = radial_order_from_n_modes(n_actuators)
+maximum_radial_order = radial_order_from_n_modes(reconstructed_modes_number(file_path_R1))
  
 fitting_coeff = 0.2778
 alpha_ = -17/3

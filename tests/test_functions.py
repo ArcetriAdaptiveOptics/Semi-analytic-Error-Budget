@@ -10,10 +10,12 @@ or:
 """
 
 import os
+import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
 
 import numpy as np
+from astropy.io import fits
 from scipy import integrate as scipy_integrate
 
 
@@ -26,6 +28,7 @@ from src.Functions import (
     compute_k_prime,
     compute_noise_PSD_intermediate,
     compute_slope_noise_variance,
+    extract_propagation_coefficients,
     flux_for_frame_for_pixel,
     funct_d2,
     fitting_variance,
@@ -39,6 +42,7 @@ from src.Functions import (
     PSD_final_alias,
     radial_order_from_n_modes,
     read_sigma_slopes,
+    reconstructed_modes_number,
     resize_psd_like,
     seeing_to_r0,
     total_variance,
@@ -304,6 +308,43 @@ class TestRadialOrderFromNModes(unittest.TestCase):
         D, V = 38.5, 8.0
         knee_hz = omega_0(D, V, radial_order_from_n_modes(4000)) / (2 * np.pi)
         self.assertAlmostEqual(knee_hz, 89 * V / D, places=10)
+
+
+# ---------------------------------------------------------------------------
+# reconstructed_modes_number
+# ---------------------------------------------------------------------------
+
+class TestReconstructedModesNumber(unittest.TestCase):
+    """The number of reconstructed modes is the first axis of the matrix file."""
+
+    def _check_file(self, hdul, expected):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            path = os.path.join(tmp_dir, "rec.fits")
+            hdul.writeto(path)
+            n_modes = reconstructed_modes_number(path)
+            self.assertEqual(n_modes, expected)
+            self.assertEqual(n_modes, extract_propagation_coefficients(path).size)
+
+    def test_vector_of_propagation_coefficients(self):
+        self._check_file(fits.HDUList([fits.PrimaryHDU(np.ones(54))]), 54)
+
+    def test_matrix_counts_modes_not_slopes(self):
+        # Shape (n_modes, n_slopes)
+        self._check_file(fits.HDUList([fits.PrimaryHDU(np.ones((54, 200)))]), 54)
+
+    def test_data_in_first_extension(self):
+        hdul = fits.HDUList([fits.PrimaryHDU(), fits.ImageHDU(np.ones((54, 200)))])
+        self._check_file(hdul, 54)
+
+    def test_soul_bin1_file(self):
+        path = os.path.join(
+            REPO_ROOT, "src", "file_fits", "LBT",
+            "SOUL_pyr40x40_wl750_fv2.1_ma3_bn1_mn630_noise_prop_coeff.fits")
+        n_modes = reconstructed_modes_number(path)
+        self.assertEqual(n_modes, 630)
+        self.assertEqual(n_modes, extract_propagation_coefficients(path).size)
+        # Orders 1..34 hold 629 modes, so mode 630 belongs to order 35
+        self.assertEqual(radial_order_from_n_modes(n_modes), 35)
 
 
 # ---------------------------------------------------------------------------

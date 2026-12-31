@@ -10,6 +10,7 @@ from src.Functions import (
     seeing_to_r0,
     funct_d2,
     radial_order_from_n_modes,
+    reconstructed_modes_number,
     turbulence_psd,
     compute_optical_gain,
     fitting_variance,
@@ -71,7 +72,7 @@ def init_parameters(param_dir,alpha_=DEFAULT_ALIASING_ALPHA):
     plant_tf = ct.tf(plant_num, plant_den, t_0)
     
     modulation_radius = param['wavefront_sensor']['modulation_radius']
-    maximum_radial_order = radial_order_from_n_modes(n_actuators)
+    maximum_radial_order = radial_order_from_n_modes(reconstructed_modes_number(file_path_R1))
 
     phot_flux = float(param['guide_star']['flux_photons'])
     magnitude = param['guide_star']['magn']

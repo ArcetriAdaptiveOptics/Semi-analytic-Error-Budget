@@ -30,6 +30,7 @@ from src.Functions import load_parameters
 from src.Functions import load_PSD_windshake
 from src.Functions import measure_variance
 from src.Functions import radial_order_from_n_modes
+from src.Functions import reconstructed_modes_number
 from src.Functions import temporal_variance
 from src.Functions import total_variance
 from src.Functions import turbulence_psd
@@ -154,7 +155,7 @@ def run(yaml_file, return_std=False):
     total_delay = plant['total_delay']
     gain_mode = resolve_gain_mode(control)
     modulation_radius = param['wavefront_sensor']['modulation_radius']
-    maximum_rad_order_corr = radial_order_from_n_modes(n_actuators)
+    maximum_rad_order_corr = radial_order_from_n_modes(reconstructed_modes_number(file_path_R1))
 
     spatial_freqs = np.logspace(-4, 4, 100)
     temporal_freqs_minimum = param['frequency_ranges']['temporal_freqs_min']

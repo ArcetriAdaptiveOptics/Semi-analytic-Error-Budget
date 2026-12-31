@@ -95,7 +95,7 @@ it by the collecting area.
 
 | Key | Content |
 |---|---|
-| `reconstruction_matrix` | Reconstruction matrix R (2D), or directly the vector of noise propagation coefficients diag(R Rᵀ) (1D). Needs at least `n_modes` coefficients. |
+| `reconstruction_matrix` | Reconstruction matrix R (2D), or directly the vector of noise propagation coefficients diag(R Rᵀ) (1D). Needs at least `n_modes` coefficients. Its number of modes is the number of **reconstructed** modes, which sets the knee of the aliasing PSD. |
 | `sigma_slopes` | RMS of the aliasing slopes versus modulation radius and seeing. |
 | `optical_gain_models` | Two files, `[low, high]`: modal optical gains versus seeing at two modulation radii. |
 | `optical_gain_cube` | Alternative to the above, SOUL only: optical gains versus mode, binning and magnitude. |
@@ -135,7 +135,7 @@ The highest frequency is always Nyquist, 1/(2 `sampling_time`).
 
 | Key | Unit | Meaning |
 |---|---|---|
-| `n_modes` | - | Number of corrected modes, including tip and tilt. |
+| `n_modes` | - | Number of corrected modes, including tip and tilt. It can be lower than the number of reconstructed modes. |
 | `sampling_time` | s | Loop sampling time. |
 | `slope_computer_weights` | - | Weights of the four pyramid pixels in the noise formula: `[1, 1, 1, 1]` for classical slopes, `[1, 0, 0, 0]` for intensity-based slopes. |
 | `bin` | - | Detector binning. Selects the entry of `binning_configs` or the binning in `optical_gain_cube`. Always required by the Total_Variance scripts. Alone it does **not** change the photons per pixel. |

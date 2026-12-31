@@ -15,6 +15,7 @@ from src.Functions import (
     double_interpolation_sigma_slope,
     extract_propagation_coefficients,
     radial_order_from_n_modes,
+    reconstructed_modes_number,
 )
 
 display = False  # Set to False to disable detailed printout of results
@@ -33,12 +34,12 @@ def verify_aliasing_energy():
     alpha = DEFAULT_ALIASING_ALPHA
     n_actuators = param['control']['n_modes']
     wind_speed = param['atmosphere']['wind_speed']
-    max_rad_ord = radial_order_from_n_modes(n_actuators)
 
     file_mod0 = param['data']['optical_gain_models'][0]
     file_mod4 = param['data']['optical_gain_models'][1]
     file_reconstructor = param['data']['reconstruction_matrix']
     file_sigma_slopes = param['data']['sigma_slopes']
+    max_rad_ord = radial_order_from_n_modes(reconstructed_modes_number(file_reconstructor))
 
     t_0 = param['control']['sampling_time']
     temporal_freqs = np.logspace(-3, np.log10(1.0 / (2.0 * t_0)), 1000)

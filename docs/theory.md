@@ -130,7 +130,9 @@ $$\omega_0 = 2\pi\,(n_{max}+1)\,\frac{V}{D}$$
   $p_i\,\sigma^2_{sa}$. If the knee is above Nyquist the PSD is flat.
 - $n_{max}$ is the radial order of the last reconstructed mode
   (`radial_order_from_n_modes`): 9, 12, 19 and 35 for 54, 90, 209 and 630 modes, 88 for
-  4000. The knee is the same for all modes and moves with `n_modes`.
+  4000. The number of reconstructed modes is the size of the
+  `reconstruction_matrix` file, not `n_modes`, which is the number of corrected modes. The
+  knee is the same for all modes and does not change if only some of them are corrected.
 - Using $p_i$ assumes that aliasing slopes are uncorrelated between sub-apertures, as
   noise is.
 
