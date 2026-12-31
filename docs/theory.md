@@ -127,7 +127,7 @@ $$PSD^i_{alias}(\omega) = \frac{p_i\,k'}{\rho_i^2} \cdot \begin{cases} \omega_0^
 $$\omega_0 = 2\pi\,(n_{max}+1)\,\frac{V}{D}$$
 
 - $k'$ is set so that, before the optical gain, the integral of the PSD is
-  $p_i\,\sigma^2_{sa}$. This holds only if the knee is below Nyquist.
+  $p_i\,\sigma^2_{sa}$. If the knee is above Nyquist the PSD is flat.
 - $n_{max}$ is the radial order of the last reconstructed mode
   (`radial_order_from_n_modes`): 9, 12, 19 and 35 for 54, 90, 209 and 630 modes, 88 for
   4000. The knee is the same for all modes and moves with `n_modes`.

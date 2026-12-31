@@ -1064,8 +1064,10 @@ def compute_k_prime(omega_temp_freq_interval, sigma_slope_alias,
     
     omega_min = np.min(omega_temp_freq_interval) 
     omega_max = np.max(omega_temp_freq_interval) 
-    integral_result = w_0 ** alpha * (w_0 - omega_min) + (omega_max ** (alpha + 1)
-                                                                  - w_0 ** (alpha + 1)) / (alpha + 1)
+    # If the knee is above the band the PSD is flat over the whole band.
+    w_split = min(w_0, omega_max)
+    integral_result = w_0 ** alpha * (w_split - omega_min) + (omega_max ** (alpha + 1)
+                                                              - w_split ** (alpha + 1)) / (alpha + 1)
     
     # We apply the square of the parallel fraction directly to the slope variance,
     # which is equivalent to applying it to k' since k' is proportional to the slope variance.
@@ -1743,11 +1745,8 @@ def optimize_gain_blocks(
         
         if verbose_gain:
             
-            mode_labels = ["TT", "HO"]
-            mode_label = mode_labels[block_index]
-        
             print("\n--- Gain block optimization ---")
-            print(f"Modes: {mode_label}")
+            print(sweep_results[-1]["label"])
             print(f"Best gain: {best_gain:.4f}")
             
     return gain_vector, sweep_results
