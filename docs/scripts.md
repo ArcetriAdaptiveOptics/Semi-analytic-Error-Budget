@@ -114,9 +114,8 @@ The options are variables at the top of the script:
   in `"single"` mode. The last YAML file used is left in `tmp/LBT/`.
 - **Two Strehl estimates:** `SR_SAEB` is at the wavelength of the observation
   (`LAMBDA_LUCI`), `SR_ESTIMATION` at `display.wavelength_nm`. Use `SR_SAEB` to
-  compare with the measured `SR_LUCI`: the plot uses the other one, see
-  [Known inconsistencies](configuration.md#known-inconsistencies). A value of -1 in the
-  input columns means "not available".
+  compare with the measured `SR_LUCI`, as the plot does (despite its file name). A value
+  of -1 in the input columns means "not available".
 
 It needs `pandas`, which is not in `requirements.txt`.
 

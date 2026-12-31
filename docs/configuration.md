@@ -299,10 +299,6 @@ Open issues found while writing this page. Remove each entry when it is fixed.
 - **Knee above Nyquist.** If (n_max+1) V/D is higher than half the loop frequency, the
   normalization of the aliasing PSD fails and the variance can even be negative. No
   configuration in the repository reaches this.
-- **Strehl plot of `SOUL_LUCI2.py`.** `SR_LUCI_vs_SR_ESTIMATION_by_binning.png` compares
-  the measured Strehl ratio with `sr_estimation`, which is always at 2200 nm because
-  the YAML does not set `display.wavelength_nm`. In the results in the repository 12 of the
-  16 observations plotted are at 1646 nm, so their estimate is too high. The `SR_SAEB` column uses the right wavelength.
 
 **They stop the run or mislead**
 
