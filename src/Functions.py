@@ -975,7 +975,7 @@ def compute_soul_optical_gain(file_soul_optical_gain_cube,
                                          fill_value=None)
 
         point = np.array([target_binning, target_magnitude])
-        interpolated_gain[i] = interp(point)
+        interpolated_gain[i] = interp(point)[0]
     
     #print("SOUL INTERPOLATED OPTICAL GAIN:",interpolated_gain)
     #print("SOUL INTERPOLATED OPTICAL GAIN SHAPE:",interpolated_gain.shape)
