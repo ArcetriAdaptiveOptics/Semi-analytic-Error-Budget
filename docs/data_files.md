@@ -198,8 +198,7 @@ Use this folder **as a reference, not as a ready-made pipeline**:
 
 - it needs SPECULA and a GPU (`specula.init(0)`);
 - `main_soul_data_generator.py` calls two files that are not in the repository,
-  `calib_corrvec.yml` and `calib_simpc_nofit.yml`, and `calib_simpc.yml` has a syntax
-  error;
+  `calib_corrvec.yml` and `calib_simpc_nofit.yml`;
 - it covers 10, 20 and 40 sub-apertures with 54, 120 and 660 modes, not the cases in the
   tables above;
 - its outputs go to `speculaconfig/calib/`, one file for each configuration. The code
