@@ -309,9 +309,6 @@ Open issues found while writing this page. Remove each entry when it is fixed.
   (`ctrl_type` 2 and 3), which `main_saeb.py` does not support.
 - **Missing data file.** The `reconstruction_matrix` of `params_mod3_bin2.yaml` is not in
   the repository, so `examples/optimization_leaky_multimode_multiseeing.py` does not run.
-- **Corrupted data file.** `src/file_fits/ANDES/slopes_bn4_std_time_avg_all.fits` was
-  saved as text at some point and its values are meaningless. It must be replaced with
-  the original. No configuration uses it at present.
 - **`speculaconfig/main_soul_data_generator.py`** calls `calib_corrvec.yml` and
   `calib_simpc_nofit.yml`, which are not in the repository, and reads `pyr_pc_modes.fits`,
   which no configuration writes.
