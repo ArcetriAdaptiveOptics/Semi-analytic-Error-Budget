@@ -37,6 +37,7 @@ from src.Functions import (
     omega_0,
     optical_gain_mode_scaling,
     PSD_final_alias,
+    radial_order_from_n_modes,
     read_sigma_slopes,
     resize_psd_like,
     seeing_to_r0,
@@ -261,6 +262,48 @@ class TestOmega0(unittest.TestCase):
         self.assertAlmostEqual(
             omega_0(38.5, 16.0, 88) / omega_0(38.5, 8.0, 88), 2.0, places=12
         )
+
+
+# ---------------------------------------------------------------------------
+# radial_order_from_n_modes
+# ---------------------------------------------------------------------------
+
+class TestRadialOrderFromNModes(unittest.TestCase):
+    """Order of mode N (tip first, no piston): smallest n with n(n+3)/2 >= N."""
+
+    def test_low_orders_and_system_configurations(self):
+        cases = {1: 1, 2: 1, 3: 2, 5: 2, 6: 3,
+                 54: 9, 90: 12, 209: 19, 630: 35, 4000: 88}
+        for n_modes, order in cases.items():
+            with self.subTest(n_modes=n_modes):
+                self.assertEqual(radial_order_from_n_modes(n_modes), order)
+
+    def test_boundaries_of_complete_orders(self):
+        # Guards against floating-point rounding at exactly complete orders
+        for n in range(1, 121):
+            n_complete = n * (n + 3) // 2
+            with self.subTest(order=n):
+                self.assertEqual(radial_order_from_n_modes(n_complete), n)
+                self.assertEqual(radial_order_from_n_modes(n_complete + 1), n + 1)
+
+    def test_matches_explicit_mode_list(self):
+        # Order n contributes n+1 modes, starting from tip/tilt (n = 1)
+        orders = [n for n in range(1, 61) for _ in range(n + 1)]
+        for n_modes, order in enumerate(orders, start=1):
+            with self.subTest(n_modes=n_modes):
+                self.assertEqual(radial_order_from_n_modes(n_modes), order)
+
+    def test_less_than_one_mode_raises(self):
+        for n_modes in (0, -1, -10):
+            with self.subTest(n_modes=n_modes):
+                with self.assertRaises(ValueError):
+                    radial_order_from_n_modes(n_modes)
+
+    def test_aliasing_knee_frequency_andes(self):
+        # 4000 modes end in order 88: knee at (88+1) V / D
+        D, V = 38.5, 8.0
+        knee_hz = omega_0(D, V, radial_order_from_n_modes(4000)) / (2 * np.pi)
+        self.assertAlmostEqual(knee_hz, 89 * V / D, places=10)
 
 
 # ---------------------------------------------------------------------------

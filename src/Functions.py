@@ -65,20 +65,31 @@ def seeing_to_r0(seeing, wavelength=500e-9):
     return r0
 
 
-# Function to compute the maximum radial order from the total number of corrected modes 
-
 def radial_order_from_n_modes(n_modes):
+    """
+    Radial order of the last corrected mode, with modes starting from tip.
+
+    Piston is not among the modes, so orders 1..n contain N = n(n+3)/2 modes.
+    The order of mode N is the smallest n that contains it:
+
+        n = ceil((-3 + sqrt(9 + 8 N)) / 2)
+
+    Parameters
+    ----------
+    n_modes : int
+        Number of corrected modes (tip is the first one).
+
+    Returns
+    -------
+    int
+        Radial order (1 for tip/tilt).
+    """
     n_modes = int(n_modes)
 
     if n_modes < 1:
         raise ValueError("n_modes must be >= 1")
 
-    radial_order = int(np.floor((np.sqrt(1 + 8 * n_modes) - 3) / 2))
-
-    if radial_order < 0:
-        raise ValueError("Computed radial order is negative; check n_modes")
-
-    return radial_order
+    return int(np.ceil((-3 + np.sqrt(9 + 8 * n_modes)) / 2))
 
 
 # Function to define the d2 array, whose length depends on the value of T_total.

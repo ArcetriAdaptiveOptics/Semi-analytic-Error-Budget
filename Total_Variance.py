@@ -122,13 +122,8 @@ gain_mode = resolve_gain_mode(param['control'])
 bin_value = param['control']['bin']
  
 modulation_radius = param['wavefront_sensor']['modulation_radius']
-# here we do not use n_actuators because it can be reduced to analyse the error on a small number of modes.
-if system == "ANDES":
-    maximum_radial_order = 88
-elif system == "SOUL":
-    maximum_radial_order = 35
-else:
-    maximum_radial_order = radial_order_from_n_modes(n_actuators)
+# Last reconstructed radial order: it sets the knee of the aliasing PSD.
+maximum_radial_order = radial_order_from_n_modes(n_actuators)
  
 fitting_coeff = 0.2778
 alpha_ = -17/3

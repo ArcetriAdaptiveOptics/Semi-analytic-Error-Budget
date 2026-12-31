@@ -291,26 +291,11 @@ Open issues found while writing this page. Remove each entry when it is fixed.
 
 **They change the results**
 
-- **Knee of the aliasing PSD: radial order.** The knee depends on the last corrected
-  radial order: 9, 12, 19 and 35 for 54, 90, 209 and 630 modes, 88 for 4000. No script
-  gets it right in all cases:
-  - `radial_order_from_n_modes`, used by `main_saeb.py`, counts piston among the modes and
-    returns one order less. The effect found on the aliasing RMS is about 1 nm at most.
-  - `Total_Variance.py` and `Total_variance_SOUL.py` always use 35 for SOUL, which is right
-    only for bin 1. At low loop frequency they underestimate aliasing (bin 4, 170 Hz, gain
-    0.3, delay 2: 93 instead of 131 nm).
-  - `Total_Variance.py` for ANDES and `Total_Variance_FACS.py` always use 88.
-
-  The fixed values were meant for runs where `n_modes` is reduced only to study a few
-  modes.
-- **Knee of the aliasing PSD: factor 0.3.** The code uses (n_max+1) V/D. A factor 0.3,
-  as in eq. 9 of [Agapito & Pinna 2019](https://doi.org/10.1117/1.JATIS.5.4.049001),
-  is under discussion. The effect on the aliasing RMS is below 1 nm at 1500 Hz, but
-  grows at low loop frequency (SOUL bin 4, 100 Hz, delay 1: 85 to 121 nm with gain 0.2,
-  120 to 135 nm with gain 0.5). The simulated PSDs in `modal_psd_aliasing*.fits` do not
-  settle it: they are not flat below the knee and half of their variance is at a few Hz,
-  but their steep slope starts above the present knee for V = 8 m/s. The wind speed of
-  those simulations is not recorded in the files.
+- **Aliasing PSD with a single wind speed.** The SOUL files were simulated with four
+  layers (2, 4, 6 and 25 m/s), but the budget uses one. The fast layer moves aliasing to
+  higher frequencies, so at low loop frequency and low gain the aliasing residual is
+  underestimated (up to a factor of about 2 for bin 1 at 200 Hz with gain 0.1). See
+  [theory.md](theory.md#aliasing-error).
 - **Knee above Nyquist.** If (n_max+1) V/D is higher than half the loop frequency, the
   normalization of the aliasing PSD fails and the variance can even be negative. No
   configuration in the repository reaches this.
