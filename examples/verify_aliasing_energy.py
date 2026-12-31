@@ -153,6 +153,7 @@ def verify_aliasing_energy():
         "var_from_slopes_total": sum_slopes,
         "var_from_psd_total": sum_psd,
         "passata_available": bool(passata_available),
+        "var_passata_total": float(np.sum(var_passata)) if passata_available else None,
     }
 
 

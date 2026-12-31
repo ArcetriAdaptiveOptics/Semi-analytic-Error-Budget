@@ -293,7 +293,7 @@ Open issues found while writing this page. Remove each entry when it is fixed.
 - **Aliasing PSD with a single wind speed.** The SOUL files were simulated with four
   layers (2, 4, 6 and 25 m/s), but the budget uses one. The fast layer moves aliasing to
   higher frequencies, so at low loop frequency and low gain the aliasing residual is
-  underestimated (up to a factor of about 2 for bin 1 at 200 Hz with gain 0.1). See
+  underestimated (up to a factor of about 2 in RMS for bin 1 at 200 Hz with gain 0.1). See
   [theory.md](theory.md#aliasing-error).
 - **ANDES aliasing: slopes and simulated PSD do not agree.** With seeing 0.8" and
   modulation 3 λ/D, the variance of `modal_psd_aliasing.fits` is 0.4 times the one

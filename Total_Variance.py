@@ -423,7 +423,7 @@ if display:
                            var_fit, omega_temporal_freqs, n_actuators)
 
     # 1. Plot Gain Sweep Optimization
-    if gain_sweeps is None and gain_number == 1:
+    if gain_mode == 'legacy_sweep' and gain_number == 1:
         if n_actuators <= 2:
             plot_gain_optimization_sweep(gain_vals_TT, var_TT)
         else:
