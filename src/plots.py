@@ -383,7 +383,7 @@ def summary_display(var_fit_modes, var_temp_modes, var_alias_modes, var_meas_mod
     if input_PSD_available:
         plt.loglog(frequencies, PSD_input_total_all_modes, 'k--', linewidth=2, label="Total input PSD")
     plt.xlabel("Frequency [rad/s]")
-    plt.ylabel("PSD [nm^2/Hz]")
+    plt.ylabel("PSD [nm^2/(rad/s)]")
     plt.title("Closed-loop total PSD")
     plt.legend()
     plt.grid()
@@ -395,7 +395,7 @@ def summary_display(var_fit_modes, var_temp_modes, var_alias_modes, var_meas_mod
         if input_PSD_available:
             plt.loglog(frequencies, PSD_input_total[mode, :], '--', label=f"input mode {mode}")
     plt.xlabel("Frequency [rad/s]")
-    plt.ylabel("PSD [nm^2/Hz]")
+    plt.ylabel("PSD [nm^2/(rad/s)]")
     plt.title("Closed-loop PSD for selected modes")
     plt.grid()
     plt.legend()
@@ -419,7 +419,7 @@ def summary_display(var_fit_modes, var_temp_modes, var_alias_modes, var_meas_mod
             if PSD_input_meas_proc is not None:
                 plt.loglog(frequencies, PSD_input_meas_proc[mode, :], 'g--', label=f"meas input mode {mode}")
         plt.xlabel("Frequency [rad/s]")
-        plt.ylabel("PSD [nm^2/Hz]")
+        plt.ylabel("PSD [nm^2/(rad/s)]")
         plt.title("Closed-loop PSD components for selected modes")
         plt.grid()
         plt.legend()
@@ -499,7 +499,7 @@ def check(reconstruction_matrix_path, telescope_diameter, seeing, target_modulat
         maximum_radial_order_corrected,
         reconstruction_matrix_path,
         alpha=alpha,
-        file_path_sigma_slopes=None,
+        file_path_sigma_slopes=file_path_sigma_slopes,
     )
     
     integral_per_mode = integrate.simpson(PSD_al, omega_temp_freq_interval)
@@ -649,9 +649,8 @@ def plot_PSD_OL_CL_mode_0 (gain, omega_temp_freq_interval, t_0, actuators_number
 
 def plot_psd_vibr_soul (file_path_wind):
     
+    # The PSD is already in nm^2/(rad/s)
     freq, PSD_vibr = load_PSD_windshake(file_path_wind)
-    
-    PSD_vibr = PSD_vibr/(2 * np.pi)
    
     freq = 2 * np.pi * freq
   

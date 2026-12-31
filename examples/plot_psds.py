@@ -158,12 +158,13 @@ def plot_system_psds(mode_index=0, plot_inputs=False, show_plot=True,
     if mode_index < 0 or mode_index >= n_actuators:
         raise ValueError(f"mode_index must be between 0 and {n_actuators - 1}")
 
-    PSD_in_temp = np.real(PSD_in_temp)
-    PSD_in_alias = np.real(PSD_in_alias) if not disable_aliasing else 0
-    PSD_in_meas = np.real(PSD_in_meas)
-    PSD_out_temp = np.real(PSD_out_temp)
-    PSD_out_alias = np.real(PSD_out_alias) if not disable_aliasing else 0
-    PSD_out_meas = np.real(PSD_out_meas)
+    # The library returns nm^2/(rad/s); here the frequency axis is in Hz, so convert to nm^2/Hz.
+    PSD_in_temp = 2 * np.pi * np.real(PSD_in_temp)
+    PSD_in_alias = 2 * np.pi * np.real(PSD_in_alias) if not disable_aliasing else 0
+    PSD_in_meas = 2 * np.pi * np.real(PSD_in_meas)
+    PSD_out_temp = 2 * np.pi * np.real(PSD_out_temp)
+    PSD_out_alias = 2 * np.pi * np.real(PSD_out_alias) if not disable_aliasing else 0
+    PSD_out_meas = 2 * np.pi * np.real(PSD_out_meas)
 
     # Variance calculation
     var_temp_in = integrate.simpson(PSD_in_temp[mode_index, :], temporal_freqs)

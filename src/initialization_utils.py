@@ -18,7 +18,7 @@ from src.config_utils import resolve_binning_config
 
 from src.controller_optimization import prepare_single_mode_control_optimization
 
-DEFAULT_FITTING_COEFF = 0.28
+DEFAULT_FITTING_COEFF = 0.2778
 
 # initialize the parameters
 
