@@ -61,7 +61,7 @@ data:
 # and are used unchanged when this section is absent.
 #
 # Sub-aperture counts per binning:  1x1 -> 40,  2x2 -> 20,  3x3 -> 13,  4x4 -> 10
-# Corrected modes per binning    :  1x1 -> 300, 2x2 -> 209, 3x3 -> 90,  4x4 -> 54
+# Corrected modes per binning    :  1x1 -> 630, 2x2 -> 209, 3x3 -> 90,  4x4 -> 54
 # ---------------------------------------------------------------------------
 binning_configs:
   1:
