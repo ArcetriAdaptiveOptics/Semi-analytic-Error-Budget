@@ -1,0 +1,5 @@
+/* Wrap long table cells: the theme keeps them on one line and scrolls */
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+  white-space: normal !important;
+}

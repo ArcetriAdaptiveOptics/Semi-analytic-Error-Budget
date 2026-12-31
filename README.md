@@ -48,14 +48,14 @@ print(result["std_total"])   # total residual, nm RMS
 
 | Page | Read it to |
 |---|---|
-| [Scripts](docs/scripts.md) | Choose which script to run and see what it produces |
-| [Configuration](docs/configuration.md) | Edit the YAML files |
-| [Theory](docs/theory.md) | Know the equations, assumptions and differences from the paper |
-| [Data files](docs/data_files.md) | Understand the FITS files or add a new system |
-| [FACS](docs/facs.md) | Use a full-aperture sensor for tip/tilt |
+| [Scripts](docs/scripts.rst) | Choose which script to run and see what it produces |
+| [Configuration](docs/configuration.rst) | Edit the YAML files |
+| [Theory](docs/theory.rst) | Know the equations, assumptions and differences from the paper |
+| [Data files](docs/data_files.rst) | Understand the FITS files or add a new system |
+| [FACS](docs/facs.rst) | Use a full-aperture sensor for tip/tilt |
 
 Before using the results, check the
-[known inconsistencies](docs/configuration.md#known-inconsistencies).
+[known inconsistencies](docs/configuration.rst#known-inconsistencies).
 
 ## Repository layout
 

@@ -85,10 +85,10 @@ def facs_long_exposure_psf(
         FACS sensing wavelength [m].
     sigma2_inband_nm2 : float
         HO residual variance inside the control radius [nm^2], spread
-        uniformly over |f| < f_cut.
+        uniformly over ``|f|`` < f_cut.
     sigma2_fit_nm2 : float
         Fitting-error variance [nm^2], with a von Karman spectral shape for
-        |f| >= f_cut (normalized over the whole outer region, see below).
+        ``|f|`` >= f_cut (normalized over the whole outer region, see below).
     f_cut : float
         AO control radius in the pupil-plane spatial frequency [1/m].
     outer_scale : float
