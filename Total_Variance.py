@@ -245,12 +245,12 @@ elif gain_mode == 'legacy_sweep':
             plant_num = plant_num,
             plant_den = plant_den,
             telescope_diameter = telescope_diameter,
-            fried_param = fried_param,
-            F_excess_noise = F_excess_noise,
+            fried_parameter = fried_param,
+            excess_noise_factor = F_excess_noise,
             sky_background = sky_background,
             dark_current = dark_current,
             readout_noise = readout_noise,
-            phot_flux = phot_flux,
+            photon_flux = phot_flux,
             frame_rate = frame_rate,
             magnitude = magnitude,
             n_subaperture = n_subapert,
@@ -468,7 +468,8 @@ if display:
                           phot_flux, frame_rate, magnitude, n_subapert,
                           file_path_R1, file_sigma_slope)
     
-    if system == "SOUL":
+    # The comparison needs both sets of optical gains.
+    if system == "SOUL" and file_optg is not None:
 
         if file_optg_cube is None:
             file_optg_cube = "src/file_fits/LBT/SOUL_OPTG.fits"

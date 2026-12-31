@@ -93,14 +93,16 @@ def _build_gain_vector(loop_params, n_actuators):
             return np.full(n_actuators, float(gain_value))
 
     if gain_number == 1:
+        if gain_minimum is None:
+            raise ValueError("gain_n: 1 requires gain_min, the uniform gain of all modes")
         return np.full(n_actuators, float(gain_minimum))
 
-    if gain_number is not None and gain_number > 1:
+    if gain_number is not None:
         raise ValueError(
-            f"gain_n={gain_number} > 1 implies a gain sweep (as in Total_Variance.py). "
-            "main_saeb.py does not support gain optimisation. "
-            "Use gain_n: 1 with gain_min for a uniform gain, "
-            "or use gain_value / gain_vector for explicit per-mode assignment."
+            f"gain_n={gain_number} without gain_value does not define fixed gains. "
+            "Use gain_n: 1 with gain_min for a uniform gain, gain_value / gain_vector for "
+            "explicit gains, or gain_mode: block_optimization with gain_block_sizes to "
+            "optimize them."
         )
 
     raise ValueError("Set gain_n: 1 with gain_min, or provide gain_value/gain_vector")

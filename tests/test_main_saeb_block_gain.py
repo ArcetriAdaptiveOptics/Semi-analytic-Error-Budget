@@ -178,3 +178,18 @@ class TestMainSaebBlockOptimization(unittest.TestCase):
         self.assertIn("optimize_gain_blocks", call_order)
         mock_summary.assert_not_called()
         mock_plot_sweep.assert_not_called()
+
+
+class TestMainSaebBuildGainVector(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.main_saeb = _load_main_saeb_module()
+
+    def test_gain_n_one_without_gain_min_raises(self):
+        with self.assertRaisesRegex(ValueError, "gain_min"):
+            self.main_saeb._build_gain_vector({"gain_n": 1}, 4)
+
+    def test_gain_n_list_without_gain_value_raises(self):
+        with self.assertRaisesRegex(ValueError, "block_optimization"):
+            self.main_saeb._build_gain_vector({"gain_n": [2, 2], "gain_min": 0.1}, 4)
