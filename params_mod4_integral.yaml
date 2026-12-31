@@ -27,8 +27,8 @@ wavefront_sensor:
   modulation_radius: 3
 
 guide_star:
-  # Number of photons per second per collecting area
-  flux_photons: 9.0e12
+  # Number of photons per second per m^2 including total throughput
+  flux_photons: 8e9
   # Guide star magnitude
   magn: 7
 
