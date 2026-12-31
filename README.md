@@ -24,8 +24,6 @@ cd Semi-analytic-Error-Budget
 pip install -e .
 ```
 
-`SOUL_LUCI2.py` also needs `pandas`.
-
 ## Quick start
 
 From the repository root:

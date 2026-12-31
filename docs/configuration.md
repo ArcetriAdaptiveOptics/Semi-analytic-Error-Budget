@@ -18,7 +18,7 @@ key, its unit, and the scripts that use it.
 
 | Script | YAML file |
 |---|---|
-| `scripts/main_saeb.py` | Given on the command line. `params_mod4_integral.yaml`, `params_mod4_polynomial.yaml` and `params_mod3_bin2.yaml` do not run at present, see [Known inconsistencies](#known-inconsistencies) |
+| `scripts/main_saeb.py` | Given on the command line. `params_mod4_polynomial.yaml` and `params_mod3_bin2.yaml` are for the controller optimization and do not run here, see [Known inconsistencies](#known-inconsistencies) |
 | `Total_Variance.py` | `params_SOUL.yaml` or `params_ANDES.yaml`, chosen by the variable `system` at the top of the script |
 | `Total_variance_SOUL.py` | `params_Total_variance_SOUL.yaml` |
 | `Total_Variance_FACS.py` | `params_ANDES_FACS.yaml` |
@@ -41,8 +41,7 @@ at the top of the script, it can also change `n_modes` in `binning_configs`.
   converts that key explicitly; most other keys are not converted.
 - **Mode numbering** starts at 0: modes 0 and 1 are tip and tilt.
 - **Fixed in the code**, not in the YAML: a single turbulence layer at the ground,
-  an on-axis source, the fitting coefficient (0.2778; 0.28 in the controller
-  optimization code) and the aliasing PSD slope (-17/3).
+  an on-axis source, the fitting coefficient (0.2778) and the aliasing PSD slope (-17/3).
 
 ## Sections
 
@@ -96,7 +95,7 @@ it by the collecting area.
 
 | Key | Content |
 |---|---|
-| `reconstruction_matrix` | Reconstruction matrix R (2D), or directly the vector of noise propagation coefficients diag(R Rᵀ) (1D). Needs at least `n_modes` coefficients. |
+| `reconstruction_matrix` | Reconstruction matrix R (2D), or directly the vector of noise propagation coefficients diag(R Rᵀ) (1D). Needs at least `n_modes` coefficients. Its number of modes is the number of **reconstructed** modes, which sets the knee of the aliasing PSD. |
 | `sigma_slopes` | RMS of the aliasing slopes versus modulation radius and seeing. |
 | `optical_gain_models` | Two files, `[low, high]`: modal optical gains versus seeing at two modulation radii. |
 | `optical_gain_cube` | Alternative to the above, SOUL only: optical gains versus mode, binning and magnitude. |
@@ -107,7 +106,7 @@ it by the collecting area.
   are present, the Total_Variance scripts stop with an error, while `main_saeb.py`
   uses `optical_gain_models` without warning. To use the cube with a `binning_configs`
   table, remove `optical_gain_models` from the table entries too.
-- **File names matter:** `main_saeb.py` and the optimization code read the modulation
+- **File names matter:** the scripts read the modulation
   radius from the `modN` part of the optical gain file name (`..._mod3.fits` means
   3 λ/D). Keep it when you add files.
 - **Extrapolation:** seeing and modulation radius outside the tabulated range are
@@ -136,7 +135,7 @@ The highest frequency is always Nyquist, 1/(2 `sampling_time`).
 
 | Key | Unit | Meaning |
 |---|---|---|
-| `n_modes` | - | Number of corrected modes, including tip and tilt. |
+| `n_modes` | - | Number of corrected modes, including tip and tilt. It can be lower than the number of reconstructed modes. |
 | `sampling_time` | s | Loop sampling time. |
 | `slope_computer_weights` | - | Weights of the four pyramid pixels in the noise formula: `[1, 1, 1, 1]` for classical slopes, `[1, 0, 0, 0]` for intensity-based slopes. |
 | `bin` | - | Detector binning. Selects the entry of `binning_configs` or the binning in `optical_gain_cube`. Always required by the Total_Variance scripts. Alone it does **not** change the photons per pixel. |
@@ -291,80 +290,25 @@ Open issues found while writing this page. Remove each entry when it is fixed.
 
 **They change the results**
 
-- **SOUL optical gains in the Total_Variance scripts.** `Total_Variance.py` and
-  `Total_variance_SOUL.py` assume that the optical gain files are at 0 and 4 λ/D, but
-  the SOUL files are at 0 and 3. At 0.8" seeing and 3 λ/D
-  the optical gains come out 6% (bin 1) to 13% (bin 4) too low on average, which
-  overestimates the noise and aliasing PSDs at the loop input. `main_saeb.py` and
-  `SOUL_LUCI2.py` are not affected. `Total_Variance_FACS.py` has the same fixed values:
-  correct for the present ANDES files, wrong for the `bn2` and `bn4` ones.
-- **Knee of the aliasing PSD: radial order.** The knee depends on the last corrected
-  radial order: 9, 12, 19 and 35 for 54, 90, 209 and 630 modes, 88 for 4000. No script
-  gets it right in all cases:
-  - `radial_order_from_n_modes`, used by `main_saeb.py`, counts piston among the modes and
-    returns one order less. The effect found on the aliasing RMS is about 1 nm at most.
-  - `Total_Variance.py` and `Total_variance_SOUL.py` always use 35 for SOUL, which is right
-    only for bin 1. At low loop frequency they underestimate aliasing (bin 4, 170 Hz, gain
-    0.3, delay 2: 93 instead of 131 nm).
-  - `Total_Variance.py` for ANDES and `Total_Variance_FACS.py` always use 88.
-
-  The fixed values were meant for runs where `n_modes` is reduced only to study a few
-  modes.
-- **Knee of the aliasing PSD: factor 0.3.** The code uses (n_max+1) V/D. A factor 0.3,
-  as in eq. 9 of [Agapito & Pinna 2019](https://doi.org/10.1117/1.JATIS.5.4.049001),
-  is under discussion. The effect on the aliasing RMS is below 1 nm at 1500 Hz, but
-  grows at low loop frequency (SOUL bin 4, 100 Hz, delay 1: 85 to 121 nm with gain 0.2,
-  120 to 135 nm with gain 0.5). The simulated PSDs in `modal_psd_aliasing*.fits` do not
-  settle it: they are not flat below the knee and half of their variance is at a few Hz,
-  but their steep slope starts above the present knee for V = 8 m/s. The wind speed of
-  those simulations is not recorded in the files.
-- **Knee above Nyquist.** If (n_max+1) V/D is higher than half the loop frequency, the
-  normalization of the aliasing PSD fails and the variance can even be negative. No
-  configuration in the repository reaches this.
-- **Strehl plot of `SOUL_LUCI2.py`.** `SR_LUCI_vs_SR_ESTIMATION_by_binning.png` compares
-  the measured Strehl ratio with `sr_estimation`, which is always at 2200 nm because
-  the YAML does not set `display.wavelength_nm`. In the results in the repository 12 of the
-  16 observations plotted are at 1646 nm, so their estimate is too high. The `SR_SAEB` column uses the right wavelength.
+- **Aliasing PSD with a single wind speed.** The SOUL files were simulated with four
+  layers (2, 4, 6 and 25 m/s), but the budget uses one. The fast layer moves aliasing to
+  higher frequencies, so at low loop frequency and low gain the aliasing residual is
+  underestimated (up to a factor of about 2 in RMS for bin 1 at 200 Hz with gain 0.1). See
+  [theory.md](theory.md#aliasing-error).
+- **ANDES aliasing: slopes and simulated PSD do not agree.** With seeing 0.8" and
+  modulation 3 λ/D, the variance of `modal_psd_aliasing.fits` is 0.4 times the one
+  computed from `sigma_slopes` (`examples/verify_aliasing_energy.py`). For SOUL the same
+  ratio is between 0.74 and 0.96. The file does not record the seeing and the modulation
+  of the simulation, so they may simply be different. The budget uses only the slopes.
 
 **They stop the run or mislead**
 
-- **`legacy_sweep` with `gain_n: 1` in `Total_Variance.py`** fails with a `TypeError`:
-  the tip/tilt call to `find_best_gain` uses argument names that do not exist.
-- **Missing data files.** `params_mod4_integral.yaml` and
-  `params_mod4_polynomial.yaml` point to `slopes_rms_time_avg_all.fits`, and
-  `params_mod3_bin2.yaml` to a `reconstruction_matrix`, that are not in the repository.
-- **Incomplete gain sections.** In `main_saeb.py`, `params_mod4_polynomial.yaml` stops
-  because `gain_min` is commented out, and `params_mod3_bin2.yaml` because `gain_n` is a
-  list without `gain_value`.
-- **More than two gain blocks in `Total_variance_SOUL.py`** give an `IndexError`: the
-  messages it prints assume only tip/tilt and higher orders.
-- **`Total_Variance.py` with `optical_gain_cube`** fails at the last plot, after printing
-  the results.
-- **Units in plots.** The summary figure labels PSDs as nm²/Hz, but they are in
-  nm²/(rad/s). `plot_psd_vibr_soul` divides by 2π twice.
-- **`examples/plot_psds.py`** prints RMS values too low by a factor √(2π) ≈ 2.5: it
-  integrates PSDs in nm²/(rad/s) over Hz.
-- **Fitting coefficient.** 0.2778 in the main scripts, 0.28 in
-  `src/initialization_utils.py`. It does not change the optimization, which does not use
-  the fitting term.
-- **Error message in `main_saeb.py`.** With a scalar `gain_n` above 1 it says that gain
-  optimization is not supported, but `block_optimization` is.
-- **`examples/verify_aliasing_energy.py`.** The variance from the slopes is multiplied by
-  0.25, a factor no longer used in `src/Functions.py`, so it is 4 times lower than the
-  PSD integral. The simulated PSD file is read with modes and frequencies swapped, so
-  the "PASSATA" column is meaningless.
-- **Aliasing check printed by `Total_Variance.py` for SOUL.** The two variances do not
-  match (about 283 and 6867 nm²) because `check` in `src/plots.py` computes the PSD with
-  the default ANDES slopes. The error budget itself uses the right file.
-- **`examples/plot_optical_gains_leaky.py`** reads a YAML file that is not in the
-  repository (`config_yaml/sensor_fusion/bin2/params_ModRad_3_bin2_800nm.yaml`).
-- **Missing dependencies.** `pandas` (used by `SOUL_LUCI2.py` and by the leaky integrator
-  examples) and `openpyxl` (Excel tables of the same examples) are not in
-  `requirements.txt`.
-- **Corrupted data file.** `src/file_fits/ANDES/slopes_bn4_std_time_avg_all.fits` was
-  saved as text at some point and its values are meaningless. It must be replaced with
-  the original. No configuration uses it at present.
+- **Configurations not meant for `main_saeb.py`.** `params_mod4_polynomial.yaml` has no
+  `gain_min` and `params_mod3_bin2.yaml` has a list `gain_n` without `gain_value`, so
+  `main_saeb.py` stops with an error. They are for the controller optimization
+  (`ctrl_type` 2 and 3), which `main_saeb.py` does not support.
+- **Missing data file.** The `reconstruction_matrix` of `params_mod3_bin2.yaml` is not in
+  the repository, so `examples/optimization_leaky_multimode_multiseeing.py` does not run.
 - **`speculaconfig/main_soul_data_generator.py`** calls `calib_corrvec.yml` and
   `calib_simpc_nofit.yml`, which are not in the repository, and reads `pyr_pc_modes.fits`,
-  which no configuration writes. `calib_simpc.yml` has a syntax error (double comma, line
-  119).
+  which no configuration writes.

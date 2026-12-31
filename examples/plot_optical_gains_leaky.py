@@ -18,9 +18,14 @@ from src.config_utils import resolve_binning_config
 
 DEFAULT_TABLE_PATH = 'optical_gain'
 DEFAULT_FIGURE_PATH = 'optical_gain'
-PARAMS_YAML_FILE = 'config_yaml/sensor_fusion/bin2/params_ModRad_3_bin2_800nm.yaml'
+PARAMS_YAML_FILE = 'params_mod3_bin2.yaml'
 
 def plot_modal_optical_gains(params_yaml_file=PARAMS_YAML_FILE, save_fig=False, save_tables=False,show_fig=True):
+    if save_fig:
+        os.makedirs(os.path.join(DEFAULT_FIGURE_PATH, 'figures'), exist_ok=True)
+    if save_tables:
+        os.makedirs(os.path.join(DEFAULT_TABLE_PATH, 'tables'), exist_ok=True)
+
     # 1. Load configuration parameters
     param = load_parameters(params_yaml_file)
     param = resolve_binning_config(param)

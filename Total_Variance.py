@@ -17,6 +17,7 @@ from src.Functions import total_variance
 from src.Functions import load_parameters
 from src.Functions import load_PSD_windshake
 from src.Functions import radial_order_from_n_modes
+from src.Functions import reconstructed_modes_number
 
 from src.Functions import fitting_variance
 from src.Functions import build_transfer_function
@@ -122,13 +123,8 @@ gain_mode = resolve_gain_mode(param['control'])
 bin_value = param['control']['bin']
  
 modulation_radius = param['wavefront_sensor']['modulation_radius']
-# here we do not use n_actuators because it can be reduced to analyse the error on a small number of modes.
-if system == "ANDES":
-    maximum_radial_order = 88
-elif system == "SOUL":
-    maximum_radial_order = 35
-else:
-    maximum_radial_order = radial_order_from_n_modes(n_actuators)
+# Last reconstructed radial order: it sets the knee of the aliasing PSD.
+maximum_radial_order = radial_order_from_n_modes(reconstructed_modes_number(file_path_R1))
  
 fitting_coeff = 0.2778
 alpha_ = -17/3
@@ -144,8 +140,7 @@ display = param['display']['enabled']
 if file_optg is not None and file_optg_cube is None:
 
     c_optg = compute_optical_gain(file_optg[0], file_optg[1], seeing, 
-                                  modulation_radius, n_actuators,
-                                  modulation_radii=(0.0, 4.0))
+                                  modulation_radius, n_actuators)
 elif file_optg is None and file_optg_cube is not None:
     
     c_optg = final_soul_optical_gain(file_optg_cube, bin_value,
@@ -251,12 +246,12 @@ elif gain_mode == 'legacy_sweep':
             plant_num = plant_num,
             plant_den = plant_den,
             telescope_diameter = telescope_diameter,
-            fried_param = fried_param,
-            F_excess_noise = F_excess_noise,
+            fried_parameter = fried_param,
+            excess_noise_factor = F_excess_noise,
             sky_background = sky_background,
             dark_current = dark_current,
             readout_noise = readout_noise,
-            phot_flux = phot_flux,
+            photon_flux = phot_flux,
             frame_rate = frame_rate,
             magnitude = magnitude,
             n_subaperture = n_subapert,
@@ -428,7 +423,7 @@ if display:
                            var_fit, omega_temporal_freqs, n_actuators)
 
     # 1. Plot Gain Sweep Optimization
-    if gain_sweeps is None and gain_number == 1:
+    if gain_mode == 'legacy_sweep' and gain_number == 1:
         if n_actuators <= 2:
             plot_gain_optimization_sweep(gain_vals_TT, var_TT)
         else:
@@ -474,7 +469,8 @@ if display:
                           phot_flux, frame_rate, magnitude, n_subapert,
                           file_path_R1, file_sigma_slope)
     
-    if system == "SOUL":
+    # The comparison needs both sets of optical gains.
+    if system == "SOUL" and file_optg is not None:
 
         if file_optg_cube is None:
             file_optg_cube = "src/file_fits/LBT/SOUL_OPTG.fits"

@@ -15,6 +15,7 @@ from src.Functions import (
     double_interpolation_sigma_slope,
     extract_propagation_coefficients,
     radial_order_from_n_modes,
+    reconstructed_modes_number,
 )
 
 display = False  # Set to False to disable detailed printout of results
@@ -33,15 +34,14 @@ def verify_aliasing_energy():
     alpha = DEFAULT_ALIASING_ALPHA
     n_actuators = param['control']['n_modes']
     wind_speed = param['atmosphere']['wind_speed']
-    max_rad_ord = radial_order_from_n_modes(n_actuators)
 
     file_mod0 = param['data']['optical_gain_models'][0]
     file_mod4 = param['data']['optical_gain_models'][1]
     file_reconstructor = param['data']['reconstruction_matrix']
     file_sigma_slopes = param['data']['sigma_slopes']
+    max_rad_ord = radial_order_from_n_modes(reconstructed_modes_number(file_reconstructor))
 
     t_0 = param['control']['sampling_time']
-    frame_rate = 1.0 / t_0
     temporal_freqs = np.logspace(-3, np.log10(1.0 / (2.0 * t_0)), 1000)
     omega_sa = 2 * np.pi * temporal_freqs
 
@@ -69,8 +69,7 @@ def verify_aliasing_energy():
     p_coeff = p_coeff[:n_modes]
     c_optg_modes = np.squeeze(c_optg[:n_modes])
 
-    parallel_fraction = 0.25
-    var_from_slopes = (parallel_fraction * (sigma_slope_alias ** 2)) * p_coeff / (c_optg_modes ** 2)
+    var_from_slopes = sigma_slope_alias ** 2 * p_coeff / (c_optg_modes ** 2)
 
     # --------------------------------------------------------------------------------
     # METHOD 2: Numerical integral of SA PSD
@@ -96,11 +95,13 @@ def verify_aliasing_energy():
     file_psd_passata = "src/file_fits/ANDES/modal_psd_aliasing.fits"
     try:
         with fits.open(file_psd_passata) as hdul:
-            psd_passata = hdul[0].data # pylint: disable=no-member
+            data_passata = hdul[0].data # pylint: disable=no-member
 
-        freq_passata = np.linspace(0, frame_rate / 2.0, psd_passata.shape[1])
-        omega_passata = 2 * np.pi * freq_passata
-        var_passata = integrate.simpson(psd_passata, omega_passata, axis=-1)
+        # Column 0: frequency in Hz; other columns: modal PSDs in nm^2/Hz, without optical gain.
+        freq_passata = data_passata[:, 0]
+        psd_passata = data_passata[:, 1:n_modes + 1].T
+        var_passata = integrate.simpson(psd_passata, freq_passata, axis=-1)
+        var_passata = var_passata / c_optg_modes[:var_passata.size] ** 2
         passata_available = True
     except FileNotFoundError:
         print(f"[!] File {file_psd_passata} not found. Skipping End-to-End comparison.")
@@ -152,6 +153,7 @@ def verify_aliasing_energy():
         "var_from_slopes_total": sum_slopes,
         "var_from_psd_total": sum_psd,
         "passata_available": bool(passata_available),
+        "var_passata_total": float(np.sum(var_passata)) if passata_available else None,
     }
 
 

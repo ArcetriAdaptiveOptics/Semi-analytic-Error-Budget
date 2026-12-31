@@ -127,15 +127,22 @@ $$PSD^i_{alias}(\omega) = \frac{p_i\,k'}{\rho_i^2} \cdot \begin{cases} \omega_0^
 $$\omega_0 = 2\pi\,(n_{max}+1)\,\frac{V}{D}$$
 
 - $k'$ is set so that, before the optical gain, the integral of the PSD is
-  $p_i\,\sigma^2_{sa}$. This holds only if the knee is below Nyquist.
-- $n_{max}$ is the last corrected radial order (one less in `main_saeb.py`, see the link
-  below): the knee is the same for all modes and
-  moves with the number of corrected modes.
+  $p_i\,\sigma^2_{sa}$. If the knee is above Nyquist the PSD is flat.
+- $n_{max}$ is the radial order of the last reconstructed mode
+  (`radial_order_from_n_modes`): 9, 12, 19 and 35 for 54, 90, 209 and 630 modes, 88 for
+  4000. The number of reconstructed modes is the size of the
+  `reconstruction_matrix` file, not `n_modes`, which is the number of corrected modes. The
+  knee is the same for all modes and does not change if only some of them are corrected.
 - Using $p_i$ assumes that aliasing slopes are uncorrelated between sub-apertures, as
   noise is.
 
-The position of the knee is an open issue, see
-[Known inconsistencies](configuration.md#known-inconsistencies).
+**Position of the knee.** Eq. 9 has a factor 0.3, but it is the cut-off of a single
+turbulence mode. Aliasing comes from all the modes beyond the last corrected one, which
+have higher cut-offs. The simulated PSDs (`modal_psd_aliasing*.fits`) support a factor
+of 1: fitting it gives 0.98 for ANDES (one layer, 8 m/s) and 0.7 to 1.2 for SOUL, when
+its four layers (2, 4, 6 and 25 m/s with Cn2 fractions 0.70, 0.06, 0.14 and 0.10) are
+summed. The flat + $-17/3$ shape remains approximate: the simulated PSDs already
+decrease below the knee.
 
 ## Optical gains
 

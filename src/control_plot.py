@@ -219,15 +219,16 @@ def plot_psds_single_mode(mode_index,
     if evaluate_optimized is None:
         raise ValueError("evaluate_optimized must be provided to access PSD data for plotting")
     
-    PSD_in_temp = evaluate_optimized.psd_input["temporal"][0, :]
-    PSD_in_alias = evaluate_optimized.psd_input["aliasing"][0, :]
-    PSD_in_meas  = evaluate_optimized.psd_input["measurement"][0, :]
-    PSD_in_total = evaluate_optimized.psd_input["total"][0, :]
+    # PSDs are in nm^2/(rad/s); the frequency axis is in Hz, so convert to nm^2/Hz.
+    PSD_in_temp = 2 * np.pi * evaluate_optimized.psd_input["temporal"][0, :]
+    PSD_in_alias = 2 * np.pi * evaluate_optimized.psd_input["aliasing"][0, :]
+    PSD_in_meas  = 2 * np.pi * evaluate_optimized.psd_input["measurement"][0, :]
+    PSD_in_total = 2 * np.pi * evaluate_optimized.psd_input["total"][0, :]
 
-    PSD_out_temp = evaluate_optimized.psd_output["temporal"][0, :]
-    PSD_out_alias = evaluate_optimized.psd_output["aliasing"][0, :]
-    PSD_out_meas  = evaluate_optimized.psd_output["measurement"][0, :]
-    PSD_out_total = evaluate_optimized.psd_output["total"][0, :]
+    PSD_out_temp = 2 * np.pi * evaluate_optimized.psd_output["temporal"][0, :]
+    PSD_out_alias = 2 * np.pi * evaluate_optimized.psd_output["aliasing"][0, :]
+    PSD_out_meas  = 2 * np.pi * evaluate_optimized.psd_output["measurement"][0, :]
+    PSD_out_total = 2 * np.pi * evaluate_optimized.psd_output["total"][0, :]
     
     
     plt.figure(figsize=(12, 7))

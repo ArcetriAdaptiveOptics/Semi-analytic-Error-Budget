@@ -1,10 +1,12 @@
 import importlib.util
 import os
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+import yaml
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +61,7 @@ class TestMainSaebBlockOptimization(unittest.TestCase):
         with patch.object(main_saeb, "load_parameters", return_value=fake_param), \
              patch.object(main_saeb, "resolve_binning_config", side_effect=lambda param: param), \
              patch.object(main_saeb, "load_PSD_windshake", return_value=(np.array([1.0, 2.0, 4.0, 8.0]), np.ones((4, 4)))), \
+             patch.object(main_saeb, "reconstructed_modes_number", return_value=4), \
              patch.object(main_saeb, "compute_optical_gain", return_value=np.ones(4)), \
              patch.object(main_saeb, "funct_d2", return_value=np.array([1.0])), \
              patch.object(main_saeb, "turbulence_psd", return_value=np.ones((4, 4))), \
@@ -158,6 +161,7 @@ class TestMainSaebBlockOptimization(unittest.TestCase):
         with patch.object(main_saeb, "load_parameters", side_effect=fake_load_parameters), \
              patch.object(main_saeb, "resolve_binning_config", side_effect=lambda param: param), \
              patch.object(main_saeb, "load_PSD_windshake", side_effect=fake_load_psd_windshake), \
+             patch.object(main_saeb, "reconstructed_modes_number", return_value=4), \
              patch.object(main_saeb, "compute_optical_gain", return_value=np.ones(4)), \
              patch.object(main_saeb, "funct_d2", side_effect=fake_funct_d2), \
              patch.object(main_saeb, "turbulence_psd", return_value=np.ones((4, 4))), \
@@ -178,3 +182,53 @@ class TestMainSaebBlockOptimization(unittest.TestCase):
         self.assertIn("optimize_gain_blocks", call_order)
         mock_summary.assert_not_called()
         mock_plot_sweep.assert_not_called()
+
+
+class TestMainSaebAliasingKnee(unittest.TestCase):
+    """The knee of the aliasing PSD follows the reconstructed modes."""
+
+    def test_knee_uses_reconstructed_not_corrected_modes(self):
+        main_saeb = _load_main_saeb_module()
+
+        with open(REPO_ROOT / "params_SOUL.yaml", encoding="utf-8") as stream:
+            param = yaml.safe_load(stream)
+
+        # SOUL bin 1: 630 reconstructed modes, only 10 of them corrected
+        param["control"].update(bin=1, gain_mode="fixed", gain_min=0.3, gain_n=1)
+        del param["control"]["gain_block_sizes"]
+        param["binning_configs"][1]["n_modes"] = 10
+        param["frequency_ranges"]["temporal_freqs_n"] = 20
+        param["display"]["enabled"] = False
+
+        # Data paths in the YAML are relative to the repository root
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(REPO_ROOT)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            yaml_path = Path(tmp_dir) / "params.yaml"
+            yaml_path.write_text(yaml.safe_dump(param), encoding="utf-8")
+            with patch.object(main_saeb, "aliasing_variance",
+                              wraps=main_saeb.aliasing_variance) as spy:
+                result = main_saeb.run(str(yaml_path))
+
+        spy.assert_called_once()
+        self.assertEqual(spy.call_args.kwargs["actuators_number"], 10)
+        # Order 35 contains mode 630 (order 4 would be that of mode 10)
+        self.assertEqual(spy.call_args.kwargs["maximum_radial_order_corrected"], 35)
+        self.assertTrue(np.isfinite(result["var_alias"]))
+        self.assertGreater(result["var_alias"], 0.0)
+
+
+class TestMainSaebBuildGainVector(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.main_saeb = _load_main_saeb_module()
+
+    def test_gain_n_one_without_gain_min_raises(self):
+        with self.assertRaisesRegex(ValueError, "gain_min"):
+            self.main_saeb._build_gain_vector({"gain_n": 1}, 4)
+
+    def test_gain_n_list_without_gain_value_raises(self):
+        with self.assertRaisesRegex(ValueError, "block_optimization"):
+            self.main_saeb._build_gain_vector({"gain_n": [2, 2], "gain_min": 0.1}, 4)

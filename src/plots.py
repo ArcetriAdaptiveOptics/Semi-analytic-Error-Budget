@@ -127,7 +127,7 @@ def plot(f, H_r_t, H_n_m, H_n_a, PSD_in_v, PSD_out_v, PSD_in_t, PSD_out_t, PSD_i
         plt.loglog(f, PSD_in[i][0, :], label=f"PSD_in_{labels_PSD[i]} (mode 0)")       
         plt.loglog(f, PSD_out[i][0, :], label=f"PSD_out_{labels_PSD[i]} (mode 0)")
         plt.xlabel("Frequency [rad/s]")
-        plt.ylabel("PSD")
+        plt.ylabel("PSD [nm^2/(rad/s)]")
         plt.title(f"PSD {labels_PSD[i]} (modo 0)")
         plt.legend()
         plt.grid()
@@ -158,7 +158,7 @@ def plot_all_PSD(f, PSD_out_t, PSD_out_m, PSD_out_a, PSD_out_v=None):
         plt.loglog(f, PSD_out[i][0, :], label=f"PSD_out_{labels[i]} (mode 0)")
 
     plt.xlabel("Frequency [rad/s]")
-    plt.ylabel("PSD")
+    plt.ylabel("PSD [nm^2/(rad/s)]")
     plt.title("PSDs – mode 0")
     plt.legend()
     plt.grid()
@@ -383,7 +383,7 @@ def summary_display(var_fit_modes, var_temp_modes, var_alias_modes, var_meas_mod
     if input_PSD_available:
         plt.loglog(frequencies, PSD_input_total_all_modes, 'k--', linewidth=2, label="Total input PSD")
     plt.xlabel("Frequency [rad/s]")
-    plt.ylabel("PSD [nm^2/Hz]")
+    plt.ylabel("PSD [nm^2/(rad/s)]")
     plt.title("Closed-loop total PSD")
     plt.legend()
     plt.grid()
@@ -395,7 +395,7 @@ def summary_display(var_fit_modes, var_temp_modes, var_alias_modes, var_meas_mod
         if input_PSD_available:
             plt.loglog(frequencies, PSD_input_total[mode, :], '--', label=f"input mode {mode}")
     plt.xlabel("Frequency [rad/s]")
-    plt.ylabel("PSD [nm^2/Hz]")
+    plt.ylabel("PSD [nm^2/(rad/s)]")
     plt.title("Closed-loop PSD for selected modes")
     plt.grid()
     plt.legend()
@@ -419,7 +419,7 @@ def summary_display(var_fit_modes, var_temp_modes, var_alias_modes, var_meas_mod
             if PSD_input_meas_proc is not None:
                 plt.loglog(frequencies, PSD_input_meas_proc[mode, :], 'g--', label=f"meas input mode {mode}")
         plt.xlabel("Frequency [rad/s]")
-        plt.ylabel("PSD [nm^2/Hz]")
+        plt.ylabel("PSD [nm^2/(rad/s)]")
         plt.title("Closed-loop PSD components for selected modes")
         plt.grid()
         plt.legend()
@@ -499,7 +499,7 @@ def check(reconstruction_matrix_path, telescope_diameter, seeing, target_modulat
         maximum_radial_order_corrected,
         reconstruction_matrix_path,
         alpha=alpha,
-        file_path_sigma_slopes=None,
+        file_path_sigma_slopes=file_path_sigma_slopes,
     )
     
     integral_per_mode = integrate.simpson(PSD_al, omega_temp_freq_interval)
@@ -562,7 +562,7 @@ def plot_PSD_alias_mode_0 (actuators_number, omega_temp_freq_interval, alpha, te
     plt.subplot(2,1,1)
     plt.loglog(omega_temp_freq_interval, PSD_alising_mine_mode0, label="PSD alias mine mode 0")
     plt.loglog(omega_temp_freq_interval, PSD_aliasing_mode0_given_interp, label="PSD alias data mode 0")
-    plt.ylabel("PSD")
+    plt.ylabel("PSD [nm^2/(rad/s)]")
     plt.legend()
     plt.grid()
     
@@ -638,7 +638,7 @@ def plot_PSD_OL_CL_mode_0 (gain, omega_temp_freq_interval, t_0, actuators_number
     plt.loglog(omega_temp_freq_interval, PSD_total_input_mode0, label = "PSD total mode 0 - OPEN LOOP")  
     plt.loglog(omega_temp_freq_interval, PSD_total_output_mode0, label = "PSD total mode 0 - CLOSED LOOP")    
     plt.xlabel('Frequency[rad/s]')
-    plt.ylabel('Total PSD')
+    plt.ylabel('Total PSD [nm^2/(rad/s)]')
     plt.title('Total PSD (PSD temp + PSD alias + PSD meas) mode 0')
     plt.legend()
     plt.grid()
@@ -649,9 +649,8 @@ def plot_PSD_OL_CL_mode_0 (gain, omega_temp_freq_interval, t_0, actuators_number
 
 def plot_psd_vibr_soul (file_path_wind):
     
+    # The PSD is already in nm^2/(rad/s)
     freq, PSD_vibr = load_PSD_windshake(file_path_wind)
-    
-    PSD_vibr = PSD_vibr/(2 * np.pi)
    
     freq = 2 * np.pi * freq
   
@@ -661,7 +660,7 @@ def plot_psd_vibr_soul (file_path_wind):
     plt.loglog(freq, PSD_vibr[0,:], label = "psd vibrations mode 0")  
        
     plt.xlabel('Frequency[rad/s]')
-    plt.ylabel('PSD')
+    plt.ylabel('PSD [nm^2/(rad/s)]')
     plt.title('PSD_vibr mode 0')
     plt.grid()
     plt.legend()

@@ -24,6 +24,8 @@ import numpy as np
 
 from src.Functions import (
     seeing_to_r0,
+    radial_order_from_n_modes,
+    reconstructed_modes_number,
     turbulence_psd,
     funct_d2,
     load_parameters,
@@ -81,7 +83,9 @@ theta = 0
 
 fitting_coeff = 0.2778
 alpha_ = -17 / 3
-maximum_radial_order = 88  # ANDES-scale system, as in Total_Variance.py
+# Last reconstructed radial order: it sets the knee of the aliasing PSD.
+maximum_radial_order = radial_order_from_n_modes(
+    reconstructed_modes_number(param['data']['reconstruction_matrix']))
 
 plant = param['plant']
 plant_num = np.asarray(plant['numerator'])
@@ -160,8 +164,7 @@ else:
     )
 
 c_optg = compute_optical_gain(file_optg[0], file_optg[1], seeing,
-                              modulation_radius, n_total_modes,
-                              modulation_radii=(0.0, 4.0))
+                              modulation_radius, n_total_modes)
 
 gain_minimum = param['control']['gain_min']
 gain_block_sizes = param['control'].get('gain_block_sizes', param['control'].get('gain_blocks', None))

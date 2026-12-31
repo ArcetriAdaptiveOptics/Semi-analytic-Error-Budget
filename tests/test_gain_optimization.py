@@ -1,4 +1,6 @@
+import io
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 import numpy as np
@@ -345,6 +347,37 @@ class TestModalGainEdgeCases(unittest.TestCase):
         # tot_var must be the sum of rows 1 and 2 only
         expected = modal_variances[1] + modal_variances[2]
         np.testing.assert_array_almost_equal(tot_var, expected)
+
+
+    # -----------------------------------------------------------------------
+    # Edge case 7 – verbose output with more than two blocks
+    # -----------------------------------------------------------------------
+
+    @patch('src.Functions._compute_modal_variance_grid')
+    def test_verbose_three_blocks_prints_each_mode_range(self, mock_grid):
+        gain_values = np.array([0.1, 0.2, 0.3])
+        modal_variances = np.array([
+            [1.0, 2.0, 3.0],  # modes 0-1: best = 0.1
+            [1.0, 2.0, 3.0],
+            [2.0, 1.0, 3.0],  # modes 2-3: best = 0.2
+            [2.0, 1.0, 3.0],
+            [3.0, 2.0, 1.0],  # modes 4-5: best = 0.3
+            [3.0, 2.0, 1.0],
+        ])
+        mock_grid.return_value = (gain_values, modal_variances)
+
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            gain_vector, sweep_results = optimize_gain_blocks(
+                **self._make_kwargs(n_modes=6, gain_block_sizes=[2, 2, 2]),
+                verbose_gain=True,
+            )
+
+        np.testing.assert_allclose(gain_vector, [0.1, 0.1, 0.2, 0.2, 0.3, 0.3])
+        self.assertEqual(len(sweep_results), 3)
+        output = stdout.getvalue()
+        for mode_range in ("modes 0-1", "modes 2-3", "modes 4-5"):
+            self.assertIn(mode_range, output)
 
 
 class TestGainMaximumFromTotalDelay(unittest.TestCase):

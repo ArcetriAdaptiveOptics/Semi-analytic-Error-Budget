@@ -127,7 +127,7 @@ Not used by any configuration: `SOUL_og_mod0`, `SOUL_og_mod3` and
 |---|---|---|---|---|---|
 | 1 | 100 | 4000 | `ANDES_pyr100x100_...` | `ANDES_og_mod0`, `ANDES_og_mod4` | `slopes_std_time_avg_all` |
 | 2 | 50 | 1600 | **missing** | `ANDES_og_bn2_mod0`, `ANDES_og_bn2_mod3` | `slopes_bn2_std_time_avg_all` |
-| 4 | 25 | 400 | **missing** | `ANDES_og_bn4_mod0`, `ANDES_og_bn4_mod3` | **corrupted** |
+| 4 | 25 | 400 | **missing** | `ANDES_og_bn4_mod0`, `ANDES_og_bn4_mod3` | `slopes_bn4_std_time_avg_all` |
 
 - Only binning 1 is complete.
 - `ANDES_og_wl1200_*` and `ANDES_og_bn2_wl1200_*`: optical gains at 1200 nm, not used by
@@ -136,6 +136,11 @@ Not used by any configuration: `SOUL_og_mod0`, `SOUL_og_mod3` and
   angle of 30° (see their FITS header) and list the seeing along the line of sight,
   0.44 to 1.31". Set `atmosphere.seeing` accordingly. Which convention the aliasing slopes
   follow is not recorded in their files.
+- `slopes_bn2_*` and `slopes_bn4_*`: simulated at 800 nm with L0 = 50 m, no noise and
+  perfect correction of 1600 and 400 modes. Their RMS can decrease when the seeing
+  increases, because the optical gain decreases too. The budget divides it by the optical
+  gain, and the ratio always increases with seeing. SOUL binnings 3 and 4 behave in a
+  similar way.
 - `morfeo_windshake8ms_psd_2022_1k`: wind shake, 0.25 to 250 Hz.
 - `modal_psd_aliasing`: simulated aliasing PSD for binning 1.
 
@@ -198,8 +203,7 @@ Use this folder **as a reference, not as a ready-made pipeline**:
 
 - it needs SPECULA and a GPU (`specula.init(0)`);
 - `main_soul_data_generator.py` calls two files that are not in the repository,
-  `calib_corrvec.yml` and `calib_simpc_nofit.yml`, and `calib_simpc.yml` has a syntax
-  error;
+  `calib_corrvec.yml` and `calib_simpc_nofit.yml`;
 - it covers 10, 20 and 40 sub-apertures with 54, 120 and 660 modes, not the cases in the
   tables above;
 - its outputs go to `speculaconfig/calib/`, one file for each configuration. The code

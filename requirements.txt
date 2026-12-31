@@ -7,4 +7,6 @@ arte
 astro-p3>=1.5.2
 control
 mastsel
+pandas
+openpyxl
 # specula

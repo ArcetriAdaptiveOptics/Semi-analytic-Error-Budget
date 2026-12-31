@@ -114,24 +114,21 @@ The options are variables at the top of the script:
   in `"single"` mode. The last YAML file used is left in `tmp/LBT/`.
 - **Two Strehl estimates:** `SR_SAEB` is at the wavelength of the observation
   (`LAMBDA_LUCI`), `SR_ESTIMATION` at `display.wavelength_nm`. Use `SR_SAEB` to
-  compare with the measured `SR_LUCI`: the plot uses the other one, see
-  [Known inconsistencies](configuration.md#known-inconsistencies). A value of -1 in the
-  input columns means "not available".
-
-It needs `pandas`, which is not in `requirements.txt`.
+  compare with the measured `SR_LUCI`, as the plot does (despite its file name). A value
+  of -1 in the input columns means "not available".
 
 ## Examples
 
 | Script | What it does | Input |
 |---|---|---|
-| `examples/plot_psds.py` | Input and output PSDs of one mode. The RMS values it prints are wrong at present. Mode, gain and number of modes are arguments of `plot_system_psds`, set at the end of the file. | `params_SOUL.yaml` |
+| `examples/plot_psds.py` | Input and output PSDs of one mode. PSDs are in nm²/Hz. Mode, gain and number of modes are arguments of `plot_system_psds`, set at the end of the file. | `params_SOUL.yaml` |
 | `examples/plot_optical_gains.py` | Optical gains versus mode and versus seeing | `params_ANDES.yaml` |
 | `examples/verify_aliasing_energy.py` | Compares the aliasing variance from the slopes, from the analytic PSD and from the simulated PSD | `params_ANDES.yaml` |
 | `examples/optimization_leaky_multimode_multiseeing.py` | Optimizes gain and forgetting factor of a leaky integrator for several modes, seeing values and magnitudes. Saves figures in `figures/` and Excel tables in `tables/`. | `params_mod3_bin2.yaml` |
-| `examples/plot_optical_gains_leaky.py` | Optical gains for several modulation radii, with figures and Excel tables | A YAML file that is not in the repository |
+| `examples/plot_optical_gains_leaky.py` | Optical gains for several modulation radii, with figures and Excel tables, saved in `optical_gain/` | `params_mod3_bin2.yaml` |
 
-The last two **do not run as they are**, because an input file is missing. The third
-runs, but its comparison is not valid at present. See
+`optimization_leaky_multimode_multiseeing.py` **does not run as it is**, because an input
+file is missing. See
 [Known inconsistencies](configuration.md#known-inconsistencies).
 
 ## Tests

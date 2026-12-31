@@ -10,10 +10,12 @@ or:
 """
 
 import os
+import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
 
 import numpy as np
+from astropy.io import fits
 from scipy import integrate as scipy_integrate
 
 
@@ -26,6 +28,7 @@ from src.Functions import (
     compute_k_prime,
     compute_noise_PSD_intermediate,
     compute_slope_noise_variance,
+    extract_propagation_coefficients,
     flux_for_frame_for_pixel,
     funct_d2,
     fitting_variance,
@@ -37,7 +40,9 @@ from src.Functions import (
     omega_0,
     optical_gain_mode_scaling,
     PSD_final_alias,
+    radial_order_from_n_modes,
     read_sigma_slopes,
+    reconstructed_modes_number,
     resize_psd_like,
     seeing_to_r0,
     total_variance,
@@ -261,6 +266,85 @@ class TestOmega0(unittest.TestCase):
         self.assertAlmostEqual(
             omega_0(38.5, 16.0, 88) / omega_0(38.5, 8.0, 88), 2.0, places=12
         )
+
+
+# ---------------------------------------------------------------------------
+# radial_order_from_n_modes
+# ---------------------------------------------------------------------------
+
+class TestRadialOrderFromNModes(unittest.TestCase):
+    """Order of mode N (tip first, no piston): smallest n with n(n+3)/2 >= N."""
+
+    def test_low_orders_and_system_configurations(self):
+        cases = {1: 1, 2: 1, 3: 2, 5: 2, 6: 3,
+                 54: 9, 90: 12, 209: 19, 630: 35, 4000: 88}
+        for n_modes, order in cases.items():
+            with self.subTest(n_modes=n_modes):
+                self.assertEqual(radial_order_from_n_modes(n_modes), order)
+
+    def test_boundaries_of_complete_orders(self):
+        # Guards against floating-point rounding at exactly complete orders
+        for n in range(1, 121):
+            n_complete = n * (n + 3) // 2
+            with self.subTest(order=n):
+                self.assertEqual(radial_order_from_n_modes(n_complete), n)
+                self.assertEqual(radial_order_from_n_modes(n_complete + 1), n + 1)
+
+    def test_matches_explicit_mode_list(self):
+        # Order n contributes n+1 modes, starting from tip/tilt (n = 1)
+        orders = [n for n in range(1, 61) for _ in range(n + 1)]
+        for n_modes, order in enumerate(orders, start=1):
+            with self.subTest(n_modes=n_modes):
+                self.assertEqual(radial_order_from_n_modes(n_modes), order)
+
+    def test_less_than_one_mode_raises(self):
+        for n_modes in (0, -1, -10):
+            with self.subTest(n_modes=n_modes):
+                with self.assertRaises(ValueError):
+                    radial_order_from_n_modes(n_modes)
+
+    def test_aliasing_knee_frequency_andes(self):
+        # 4000 modes end in order 88: knee at (88+1) V / D
+        D, V = 38.5, 8.0
+        knee_hz = omega_0(D, V, radial_order_from_n_modes(4000)) / (2 * np.pi)
+        self.assertAlmostEqual(knee_hz, 89 * V / D, places=10)
+
+
+# ---------------------------------------------------------------------------
+# reconstructed_modes_number
+# ---------------------------------------------------------------------------
+
+class TestReconstructedModesNumber(unittest.TestCase):
+    """The number of reconstructed modes is the first axis of the matrix file."""
+
+    def _check_file(self, hdul, expected):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            path = os.path.join(tmp_dir, "rec.fits")
+            hdul.writeto(path)
+            n_modes = reconstructed_modes_number(path)
+            self.assertEqual(n_modes, expected)
+            self.assertEqual(n_modes, extract_propagation_coefficients(path).size)
+
+    def test_vector_of_propagation_coefficients(self):
+        self._check_file(fits.HDUList([fits.PrimaryHDU(np.ones(54))]), 54)
+
+    def test_matrix_counts_modes_not_slopes(self):
+        # Shape (n_modes, n_slopes)
+        self._check_file(fits.HDUList([fits.PrimaryHDU(np.ones((54, 200)))]), 54)
+
+    def test_data_in_first_extension(self):
+        hdul = fits.HDUList([fits.PrimaryHDU(), fits.ImageHDU(np.ones((54, 200)))])
+        self._check_file(hdul, 54)
+
+    def test_soul_bin1_file(self):
+        path = os.path.join(
+            REPO_ROOT, "src", "file_fits", "LBT",
+            "SOUL_pyr40x40_wl750_fv2.1_ma3_bn1_mn630_noise_prop_coeff.fits")
+        n_modes = reconstructed_modes_number(path)
+        self.assertEqual(n_modes, 630)
+        self.assertEqual(n_modes, extract_propagation_coefficients(path).size)
+        # Orders 1..34 hold 629 modes, so mode 630 belongs to order 35
+        self.assertEqual(radial_order_from_n_modes(n_modes), 35)
 
 
 # ---------------------------------------------------------------------------
@@ -945,3 +1029,75 @@ class TestFindBestGain(unittest.TestCase):
         
         # Check if the minimum is found at gain = 0.2
         self.assertAlmostEqual(best_gain, 0.2, places=2)
+
+
+# ---------------------------------------------------------------------------
+# Aliasing PSD normalization (compute_k_prime + aliasing_psd_from_coeffs)
+# ---------------------------------------------------------------------------
+
+class TestAliasingPSDNormalization(unittest.TestCase):
+    """
+    The aliasing PSD is flat up to the knee omega_0 = 2*pi*(N+1)*V/D and then
+    falls as omega^alpha. Whatever the position of the knee, its integral over
+    the band must equal sigma_slope^2 * p_i.
+    """
+
+    D = 8.0
+    SIGMA_SLOPE = 0.7
+    P_COEFF = np.array([2.0, 0.5])
+    OMEGA_MIN = 2 * np.pi * 1e-3
+    OMEGA_MAX = 2 * np.pi * 50.0
+
+    def _psd(self, windspeed, max_order, n_points=20001):
+        w0 = omega_0(self.D, windspeed, max_order)
+        omega = np.linspace(self.OMEGA_MIN, self.OMEGA_MAX, n_points)
+        if w0 < self.OMEGA_MAX:
+            # Put a node on the slope discontinuity to keep the quadrature accurate
+            omega = np.union1d(omega, [w0])
+        k_prime = compute_k_prime(omega, self.SIGMA_SLOPE, self.D, windspeed, max_order)
+        psd = aliasing_psd_from_coeffs(self.P_COEFF.size, omega, self.P_COEFF * k_prime,
+                                       self.D, windspeed, max_order)
+        return omega, psd
+
+    def _assert_variance(self, omega, psd):
+        integral = scipy_integrate.trapezoid(psd, omega, axis=-1)
+        np.testing.assert_allclose(integral, self.SIGMA_SLOPE ** 2 * self.P_COEFF,
+                                   rtol=1e-6)
+
+    def test_integral_equals_variance_with_knee_inside_band(self):
+        windspeed, max_order = 8.0, 20
+        self.assertLess(omega_0(self.D, windspeed, max_order), self.OMEGA_MAX)
+
+        omega, psd = self._psd(windspeed, max_order)
+
+        self._assert_variance(omega, psd)
+        self.assertTrue(np.all(psd > 0.0))
+        self.assertLess(psd[0, -1], psd[0, 0])
+
+    def test_psd_is_flat_and_positive_with_knee_above_band(self):
+        max_order = 35
+        # From just above the band edge to far above it
+        for windspeed in (12.0, 25.0, 100.0):
+            with self.subTest(windspeed=windspeed):
+                self.assertGreater(omega_0(self.D, windspeed, max_order), self.OMEGA_MAX)
+
+                omega, psd = self._psd(windspeed, max_order)
+
+                flat_level = (self.SIGMA_SLOPE ** 2 * self.P_COEFF
+                              / (self.OMEGA_MAX - self.OMEGA_MIN))
+                self.assertTrue(np.all(psd > 0.0))
+                np.testing.assert_allclose(psd, flat_level[:, None] * np.ones_like(psd),
+                                           rtol=1e-10)
+                self._assert_variance(omega, psd)
+
+    def test_flat_level_is_continuous_across_band_edge(self):
+        max_order = 35
+        omega = np.array([self.OMEGA_MIN, self.OMEGA_MAX])
+        levels = []
+        for ratio in (1 - 1e-6, 1 + 1e-6):
+            windspeed = ratio * self.OMEGA_MAX * self.D / (2 * np.pi * (max_order + 1))
+            w0 = omega_0(self.D, windspeed, max_order)
+            k_prime = compute_k_prime(omega, self.SIGMA_SLOPE, self.D, windspeed, max_order)
+            levels.append(k_prime * w0 ** DEFAULT_ALIASING_ALPHA)
+
+        np.testing.assert_allclose(levels[0], levels[1], rtol=1e-5)

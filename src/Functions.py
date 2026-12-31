@@ -65,20 +65,31 @@ def seeing_to_r0(seeing, wavelength=500e-9):
     return r0
 
 
-# Function to compute the maximum radial order from the total number of corrected modes 
-
 def radial_order_from_n_modes(n_modes):
+    """
+    Radial order of the last corrected mode, with modes starting from tip.
+
+    Piston is not among the modes, so orders 1..n contain N = n(n+3)/2 modes.
+    The order of mode N is the smallest n that contains it:
+
+        n = ceil((-3 + sqrt(9 + 8 N)) / 2)
+
+    Parameters
+    ----------
+    n_modes : int
+        Number of corrected modes (tip is the first one).
+
+    Returns
+    -------
+    int
+        Radial order (1 for tip/tilt).
+    """
     n_modes = int(n_modes)
 
     if n_modes < 1:
         raise ValueError("n_modes must be >= 1")
 
-    radial_order = int(np.floor((np.sqrt(1 + 8 * n_modes) - 3) / 2))
-
-    if radial_order < 0:
-        raise ValueError("Computed radial order is negative; check n_modes")
-
-    return radial_order
+    return int(np.ceil((-3 + np.sqrt(9 + 8 * n_modes)) / 2))
 
 
 # Function to define the d2 array, whose length depends on the value of T_total.
@@ -665,6 +676,29 @@ def extract_propagation_coefficients(file_path_matrix_R):
             return None
 
 
+def reconstructed_modes_number(file_path_matrix_R):
+    """Return the number of modes reconstructed by the reconstruction matrix.
+
+    It can be larger than the number of corrected modes (``control.n_modes``).
+    Aliasing depends on the reconstructed modes: they set the knee of its PSD.
+
+    Parameters
+    ----------
+    file_path_matrix_R : str
+        FITS file with the reconstruction matrix, shape (n_modes, n_slopes), or
+        with the vector of noise propagation coefficients, shape (n_modes,).
+
+    Returns
+    -------
+    int
+        Number of reconstructed modes.
+    """
+    with fits.open(file_path_matrix_R) as hdul:
+        # Same HDU as in extract_propagation_coefficients
+        hdu = hdul[1] if len(hdul) > 1 else hdul[0]
+        return int(hdu.shape[0])
+
+
 # =============================================================================
 # OPTICAL GAIN MODULE
 # =============================================================================
@@ -941,7 +975,7 @@ def compute_soul_optical_gain(file_soul_optical_gain_cube,
                                          fill_value=None)
 
         point = np.array([target_binning, target_magnitude])
-        interpolated_gain[i] = interp(point)
+        interpolated_gain[i] = interp(point)[0]
     
     #print("SOUL INTERPOLATED OPTICAL GAIN:",interpolated_gain)
     #print("SOUL INTERPOLATED OPTICAL GAIN SHAPE:",interpolated_gain.shape)
@@ -1053,8 +1087,10 @@ def compute_k_prime(omega_temp_freq_interval, sigma_slope_alias,
     
     omega_min = np.min(omega_temp_freq_interval) 
     omega_max = np.max(omega_temp_freq_interval) 
-    integral_result = w_0 ** alpha * (w_0 - omega_min) + (omega_max ** (alpha + 1)
-                                                                  - w_0 ** (alpha + 1)) / (alpha + 1)
+    # If the knee is above the band the PSD is flat over the whole band.
+    w_split = min(w_0, omega_max)
+    integral_result = w_0 ** alpha * (w_split - omega_min) + (omega_max ** (alpha + 1)
+                                                              - w_split ** (alpha + 1)) / (alpha + 1)
     
     # We apply the square of the parallel fraction directly to the slope variance,
     # which is equivalent to applying it to k' since k' is proportional to the slope variance.
@@ -1732,11 +1768,8 @@ def optimize_gain_blocks(
         
         if verbose_gain:
             
-            mode_labels = ["TT", "HO"]
-            mode_label = mode_labels[block_index]
-        
             print("\n--- Gain block optimization ---")
-            print(f"Modes: {mode_label}")
+            print(sweep_results[-1]["label"])
             print(f"Best gain: {best_gain:.4f}")
             
     return gain_vector, sweep_results

@@ -119,11 +119,11 @@ def plot_sr_and_tt_comparisons(df_summary):
         4: "D",
     }
 
-    # SR comparison: measured vs SAEB estimate.
+    # SR comparison: measured vs SAEB estimate, both at the wavelength of the observation.
     sr_valid = df_summary[
         (df_summary["SR_LUCI"] != -1)
         & np.isfinite(df_summary["SR_LUCI"])
-        & np.isfinite(df_summary["SR_ESTIMATION"])
+        & np.isfinite(df_summary["SR_SAEB"])
     ]
 
     plt.figure(figsize=(8, 6))
@@ -133,7 +133,7 @@ def plot_sr_and_tt_comparisons(df_summary):
             continue
         plt.scatter(
             bin_data["SR_LUCI"],
-            bin_data["SR_ESTIMATION"],
+            bin_data["SR_SAEB"],
             marker=marker_map.get(int(binning), "x"),
             s=60,
             alpha=0.85,
@@ -141,12 +141,12 @@ def plot_sr_and_tt_comparisons(df_summary):
         )
 
     if len(sr_valid) > 0:
-        x_min = min(sr_valid["SR_LUCI"].min(), sr_valid["SR_ESTIMATION"].min())
-        x_max = max(sr_valid["SR_LUCI"].max(), sr_valid["SR_ESTIMATION"].max())
+        x_min = min(sr_valid["SR_LUCI"].min(), sr_valid["SR_SAEB"].min())
+        x_max = max(sr_valid["SR_LUCI"].max(), sr_valid["SR_SAEB"].max())
         plt.plot([x_min, x_max], [x_min, x_max], "k--", linewidth=1.2, label="y = x")
 
-    plt.xlabel("SR_LUCI")
-    plt.ylabel("SR_ESTIMATION")
+    plt.xlabel("SR_LUCI (measured)")
+    plt.ylabel("SR_SAEB (error budget, at LAMBDA_LUCI)")
     plt.title("SR comparison by binning")
     plt.grid(True, alpha=0.3)
     plt.legend()
