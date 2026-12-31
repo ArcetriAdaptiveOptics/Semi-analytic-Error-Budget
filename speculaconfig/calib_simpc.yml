@@ -116,5 +116,5 @@ atmo_pc_modes:
   outputs: ['out_modes']
 
 # Remove unnecessary objects during calibration
-remove: ['atmo','seeing','wind_speed','wind_direction',,'atmo_modes', #'source_science',
+remove: ['atmo','seeing','wind_speed','wind_direction','atmo_modes', #'source_science',
         'dm_mode_res','filter','psf', 'ef_prop', 'prop','pyr_modalrec'] #, 'bootstrap', 'concat_wfs_modes'
