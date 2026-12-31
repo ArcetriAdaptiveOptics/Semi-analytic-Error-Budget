@@ -107,7 +107,7 @@ it by the collecting area.
   are present, the Total_Variance scripts stop with an error, while `main_saeb.py`
   uses `optical_gain_models` without warning. To use the cube with a `binning_configs`
   table, remove `optical_gain_models` from the table entries too.
-- **File names matter:** `main_saeb.py` and the optimization code read the modulation
+- **File names matter:** the scripts read the modulation
   radius from the `modN` part of the optical gain file name (`..._mod3.fits` means
   3 λ/D). Keep it when you add files.
 - **Extrapolation:** seeing and modulation radius outside the tabulated range are
@@ -291,13 +291,6 @@ Open issues found while writing this page. Remove each entry when it is fixed.
 
 **They change the results**
 
-- **SOUL optical gains in the Total_Variance scripts.** `Total_Variance.py` and
-  `Total_variance_SOUL.py` assume that the optical gain files are at 0 and 4 λ/D, but
-  the SOUL files are at 0 and 3. At 0.8" seeing and 3 λ/D
-  the optical gains come out 6% (bin 1) to 13% (bin 4) too low on average, which
-  overestimates the noise and aliasing PSDs at the loop input. `main_saeb.py` and
-  `SOUL_LUCI2.py` are not affected. `Total_Variance_FACS.py` has the same fixed values:
-  correct for the present ANDES files, wrong for the `bn2` and `bn4` ones.
 - **Knee of the aliasing PSD: radial order.** The knee depends on the last corrected
   radial order: 9, 12, 19 and 35 for 54, 90, 209 and 630 modes, 88 for 4000. No script
   gets it right in all cases:

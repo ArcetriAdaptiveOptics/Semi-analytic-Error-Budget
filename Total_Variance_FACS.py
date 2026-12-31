@@ -160,8 +160,7 @@ else:
     )
 
 c_optg = compute_optical_gain(file_optg[0], file_optg[1], seeing,
-                              modulation_radius, n_total_modes,
-                              modulation_radii=(0.0, 4.0))
+                              modulation_radius, n_total_modes)
 
 gain_minimum = param['control']['gain_min']
 gain_block_sizes = param['control'].get('gain_block_sizes', param['control'].get('gain_blocks', None))

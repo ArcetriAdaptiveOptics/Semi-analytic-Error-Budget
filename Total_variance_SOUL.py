@@ -132,8 +132,7 @@ print ("\nFRAME RATE:",frame_rate, "\n")
 if file_optg is not None and file_optg_cube is None:
 
     c_optg = compute_optical_gain(file_optg[0], file_optg[1], seeing, 
-                                  modulation_radius, n_actuators,
-                                  modulation_radii=(0.0, 4.0))
+                                  modulation_radius, n_actuators)
     
 elif file_optg is None and file_optg_cube is not None:
     
